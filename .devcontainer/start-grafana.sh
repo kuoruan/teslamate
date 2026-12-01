@@ -8,7 +8,7 @@ docker run -d --name teslamate-grafana \
   -e DATABASE_PASS=postgres \
   -e DATABASE_NAME=teslamate_dev \
   -e DATABASE_HOST=localhost \
-  -p 3000:3000 \
+  -p 127.0.0.1:3000:3000 \
   -v "$WORKSPACE_FOLDER/grafana/dashboards:/dashboards" \
   -v "$WORKSPACE_FOLDER/grafana/dashboards/internal:/dashboards_internal" \
   -v "$WORKSPACE_FOLDER/grafana/dashboards/reports:/dashboards_reports" \

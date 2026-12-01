@@ -1,9 +1,10 @@
 FROM mcr.microsoft.com/devcontainers/base:bookworm
 
+# postgresql-client provides pg_isready, used by .devcontainer/init-db.sh.
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential autoconf m4 \
       libncurses-dev libssl-dev \
-      inotify-tools jq \
+      inotify-tools jq postgresql-client \
     && rm -rf /var/lib/apt/lists/*
 
 # treefmt: formatter aggregator (latest)
