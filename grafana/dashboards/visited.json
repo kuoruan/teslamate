@@ -380,7 +380,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "TeslaMate"
       },
-      "description": "Shared visit data for this car and the selected time range. The summary, Countries and Cities panels reuse this query.",
+      "description": "共享该车及所选时间范围的到访数据。汇总、国家和城市面板复用此查询。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -577,7 +577,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "TeslaMate"
       },
-      "description": "Blue: route driven in the selected time range. Orange: each city where a drive started/ended or the car charged. Hover a marker for dates; click the city name to see every day spent there.",
+      "description": "蓝色：所选时间范围内行驶的路线。橙色：行程开始/结束或充电所在的城市。悬停标记可查看日期；点击城市名称可查看在该城市度过的每一天。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -610,7 +610,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "First visit"
+                "value": "首次到访"
               },
               {
                 "id": "unit",
@@ -626,7 +626,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Last visit"
+                "value": "最近到访"
               },
               {
                 "id": "unit",
@@ -644,7 +644,7 @@
                 "id": "links",
                 "value": [
                   {
-                    "title": "Show every day in ${__data.fields.City}",
+                    "title": "显示 ${__data.fields.City} 的每一天",
                     "url": "/d/${__dashboard.uid}/visited?${__url_time_range}&var-car_id=All&var-selected_car_id=${car_id}&var-country_code=${__data.fields.country_code:percentencode}&var-city=${__data.fields.City:percentencode}&var-region=${__data.fields.Region:percentencode}"
                   }
                 ]
@@ -659,7 +659,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Days"
+                "value": "天数"
               }
             ]
           }
@@ -810,7 +810,7 @@
           "refId": "Cities"
         }
       ],
-      "title": "Map",
+      "title": "地图",
       "type": "geomap"
     },
     {
@@ -853,7 +853,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "First visit"
+                "value": "首次到访"
               },
               {
                 "id": "unit",
@@ -869,7 +869,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Last visit"
+                "value": "最近到访"
               },
               {
                 "id": "unit",
@@ -885,7 +885,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Cities"
+                "value": "城市数"
               }
             ]
           },
@@ -897,7 +897,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Days"
+                "value": "天数"
               }
             ]
           },
@@ -921,7 +921,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Country"
+                "value": "国家"
               }
             ]
           }
@@ -951,7 +951,7 @@
           "withTransforms": false
         }
       ],
-      "title": "Countries",
+      "title": "国家",
       "transformations": [
         {
           "id": "groupBy",
@@ -997,7 +997,7 @@
         "type": "datasource",
         "uid": "-- Dashboard --"
       },
-      "description": "Click a city to list every day you were there.",
+      "description": "点击城市可列出您到访该城市的每一天。",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -1033,7 +1033,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "First visit"
+                "value": "首次到访"
               },
               {
                 "id": "unit",
@@ -1049,7 +1049,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Last visit"
+                "value": "最近到访"
               },
               {
                 "id": "unit",
@@ -1067,7 +1067,7 @@
                 "id": "links",
                 "value": [
                   {
-                    "title": "Show every day in ${__data.fields.City}",
+                    "title": "显示 ${__data.fields.City} 的每一天",
                     "url": "/d/${__dashboard.uid}/visited?${__url_time_range}&var-car_id=All&var-selected_car_id=${car_id}&var-country_code=${__data.fields.country_code:percentencode}&var-city=${__data.fields.City:percentencode}&var-region=${__data.fields.Region:percentencode}"
                   }
                 ]
@@ -1082,7 +1082,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Days"
+                "value": "天数"
               }
             ]
           },
@@ -1106,7 +1106,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Country"
+                "value": "国家"
               }
             ]
           }
@@ -1136,7 +1136,7 @@
           "withTransforms": false
         }
       ],
-      "title": "Cities",
+      "title": "城市",
       "transformations": [
         {
           "id": "groupBy",
@@ -1184,7 +1184,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "TeslaMate"
       },
-      "description": "Days in the selected city for the car selected in the Cities table or on the map. Click a date to open that day in the Drives dashboard.",
+      "description": "在「城市」列表或地图中选中车辆后，显示其在该城市的停留天数。点击日期可在「行程」仪表板中打开当天。",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -1227,7 +1227,7 @@
                 "id": "links",
                 "value": [
                   {
-                    "title": "Open the drives of this day",
+                    "title": "打开当天的行程",
                     "url": "/d/Y8upc6ZRk/drives?from=${__data.fields.day_from}&to=${__data.fields.day_to}&var-car_id=${selected_car_id}"
                   }
                 ]
@@ -1342,7 +1342,7 @@
           "refId": "A"
         }
       ],
-      "title": "Days in selected city",
+      "title": "所选城市天数",
       "type": "table"
     }
   ],

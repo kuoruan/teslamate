@@ -112,6 +112,11 @@ end
 config :teslamate,
   default_geofence: System.get_env("DEFAULT_GEOFENCE")
 
+# Only enable behind a proxy that overwrites X-Forwarded-For, or clients can
+# spoof the header to bypass IP rate limiting.
+config :teslamate,
+  trust_forwarded_for: System.get_env("TRUST_FORWARDED_FOR") in ["true", "1"]
+
 case System.get_env("DATABASE_SOCKET_DIR") do
   nil ->
     config :teslamate, TeslaMate.Repo,

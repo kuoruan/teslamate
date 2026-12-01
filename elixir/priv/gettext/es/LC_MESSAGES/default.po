@@ -998,6 +998,7 @@ msgstr "Información de autenticación de acceso web"
 #, elixir-autogen, elixir-format
 msgid "Your session will expire in less than 5 minutes. Consider renewing your session to avoid being logged out."
 msgstr "Tu sesión expirará en menos de 5 minutos. Considera renovar tu sesión para evitar ser desconectado."
+
 #: lib/teslamate_web/live/settings_live/index.html.heex:185
 #, elixir-autogen, elixir-format
 msgid "Car Order"

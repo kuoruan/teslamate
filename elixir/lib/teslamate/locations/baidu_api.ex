@@ -1,15 +1,12 @@
 defmodule TeslaMate.Locations.BaiduApi do
-  @version Mix.Project.config()[:version]
-
   alias TeslaMate.Locations.CoordConverter
 
   defp client do
     Tesla.client(
       [
         {Tesla.Middleware.BaseUrl, "https://api.map.baidu.com"},
-        {Tesla.Middleware.Headers, [{"user-agent", "TeslaMate/#{@version}"}]},
-        Tesla.Middleware.JSON,
-        {Tesla.Middleware.Logger, debug: true, level: &log_level/1}
+        {Tesla.Middleware.Headers, [{"user-agent", "TeslaMate/#{TeslaMate.Version.version()}"}]},
+        Tesla.Middleware.JSON
       ],
       {Tesla.Adapter.Finch, name: TeslaMate.HTTP, receive_timeout: 30_000}
     )
@@ -152,8 +149,4 @@ defmodule TeslaMate.Locations.BaiduApi do
   defp into_address_baidu(_unexpected, _coords) do
     {:error, {:invalid_response_format, reason: "Unexpected response"}}
   end
-
-  defp log_level({:ok, %Tesla.Env{} = env}) when env.status >= 400, do: :warning
-  defp log_level({:ok, %Tesla.Env{}}), do: :info
-  defp log_level({:error, _reason}), do: :error
 end

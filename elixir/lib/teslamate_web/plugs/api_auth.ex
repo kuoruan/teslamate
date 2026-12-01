@@ -127,6 +127,6 @@ defmodule TeslaMateWeb.Plugs.ApiAuth do
       user_agent: WebAuth.get_user_agent(conn)
     }
 
-    Logger.info("API authentication failed, #{inspect(info, pretty: true)}")
+    Logger.warning("API authentication failed, #{inspect(info, pretty: true)}")
   end
 end

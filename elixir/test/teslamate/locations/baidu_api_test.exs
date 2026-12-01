@@ -1,5 +1,6 @@
 defmodule TeslaMate.Locations.BaiduApiTest do
-  use ExUnit.Case, async: true
+  # Mock 以 meck 全局模式替换 Tesla.Adapter.Finch，不能与并发用例共享
+  use ExUnit.Case, async: false
 
   alias TeslaMate.Locations.BaiduApi
 

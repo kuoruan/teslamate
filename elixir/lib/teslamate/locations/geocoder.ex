@@ -29,10 +29,22 @@ defmodule TeslaMate.Locations.Geocoder do
         else
           text
         end
+
+      _ ->
+        "unexpected error format"
     end
   end
 
-  defp format_error(reason), do: inspect(reason)
+  # %Tesla.Error.env 含完整 query（key/sn/sig），不能整体 inspect
+  defp format_error(%Tesla.Error{reason: reason}) when is_binary(reason), do: reason
+  defp format_error(%Tesla.Error{}), do: "tesla error"
+
+  defp format_error({tag, opts}) when is_list(opts), do: "#{tag}: #{format_error(opts)}"
+  defp format_error({tag, reason}) when is_binary(reason), do: "#{tag}: #{reason}"
+  defp format_error({tag, _code, reason}) when is_binary(reason), do: "#{tag}: #{reason}"
+
+  defp format_error(reason) when is_binary(reason) or is_atom(reason), do: to_string(reason)
+  defp format_error(_reason), do: "unexpected upstream error"
 
   # Spaces the requests, see Nominatim's usage policy
   def now, do: System.monotonic_time(:millisecond)
@@ -47,43 +59,32 @@ defmodule TeslaMate.Locations.Geocoder do
   end
 
   defp try_baidu_map(lat, lon, lang) do
-    # 百度地图 API 密钥
-    with ak when ak != "" <- System.get_env("BD_MAP_AK", ""),
-         sk when sk != "" <- System.get_env("BD_MAP_SK", ""),
-         {:ok, address} <- BaiduApi.reverse_lookup(lat, lon, lang, %{ak: ak, sk: sk}) do
-      Logger.info(
-        "Baidu map reverse lookup succeeded: #{lat},#{lon}, address: #{address.display_name}"
-      )
+    case {System.get_env("BD_MAP_AK", ""), System.get_env("BD_MAP_SK", "")} do
+      {ak, sk} when ak != "" and sk != "" ->
+        lookup("Baidu map", BaiduApi, %{ak: ak, sk: sk}, lat, lon, lang)
 
-      {:ok, address}
-    else
-      "" ->
+      _ ->
         {:error, :no_baidu_credentials}
-
-      {:error, reason} ->
-        Logger.warning("Baidu map reverse lookup failed: #{format_error(reason)}")
-        {:error, reason}
     end
   end
 
   defp try_amap(lat, lon, lang) do
-    # 高德地图 API 签名，可选
-    sig = System.get_env("AMAP_SIG")
+    case System.get_env("AMAP_KEY", "") do
+      "" -> {:error, :no_amap_credentials}
+      key -> lookup("Amap", AmapApi, %{key: key, sig: System.get_env("AMAP_SIG")}, lat, lon, lang)
+    end
+  end
 
-    # 高德地图 API 密钥
-    with key when key != "" <- System.get_env("AMAP_KEY", ""),
-         {:ok, address} <- AmapApi.reverse_lookup(lat, lon, lang, %{key: key, sig: sig}) do
+  defp lookup(provider, mod, credentials, lat, lon, lang) do
+    with {:ok, address} <- mod.reverse_lookup(lat, lon, lang, credentials) do
       Logger.info(
-        "Amap reverse lookup succeeded: #{lat},#{lon}, address: #{address.display_name}"
+        "#{provider} reverse lookup succeeded: #{lat},#{lon}, address: #{address.display_name}"
       )
 
       {:ok, address}
     else
-      "" ->
-        {:error, :no_amap_credentials}
-
       {:error, reason} ->
-        Logger.warning("Amap reverse lookup failed: #{format_error(reason)}")
+        Logger.warning("#{provider} reverse lookup failed: #{format_error(reason)}")
         {:error, reason}
     end
   end

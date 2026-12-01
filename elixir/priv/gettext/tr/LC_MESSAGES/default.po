@@ -1001,7 +1001,6 @@ msgstr "Web erişim doğrulama bilgileri"
 #, elixir-autogen, elixir-format
 msgid "Your session will expire in less than 5 minutes. Consider renewing your session to avoid being logged out."
 msgstr "Oturumunuz 5 dakikadan az bir sürede sona erecek. Oturumdan çıkarılmamak için oturumunuzu yenilemeyi düşünün."
-msgstr "VIN %{vin}"
 
 #: lib/teslamate_web/live/settings_live/index.html.heex:185
 #, elixir-autogen, elixir-format

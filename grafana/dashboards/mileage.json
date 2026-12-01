@@ -151,18 +151,6 @@
                 "value": "里程"
               }
             ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Time"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "时间"
-              }
-            ]
           }
         ]
       },

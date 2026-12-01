@@ -1004,6 +1004,7 @@ msgstr "Інформація про аутентифікацію веб-дост
 #, elixir-autogen, elixir-format
 msgid "Your session will expire in less than 5 minutes. Consider renewing your session to avoid being logged out."
 msgstr "Ваша сесія закінчиться менш ніж за 5 хвилин. Розгляньте можливість поновлення сесії, щоб уникнути виходу з системи."
+
 #: lib/teslamate_web/live/settings_live/index.html.heex:185
 #, elixir-autogen, elixir-format
 msgid "Car Order"

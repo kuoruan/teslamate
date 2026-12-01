@@ -999,6 +999,7 @@ msgstr "Web-käytön todennustiedot"
 #, elixir-autogen, elixir-format
 msgid "Your session will expire in less than 5 minutes. Consider renewing your session to avoid being logged out."
 msgstr "Istuntosi vanhenee alle 5 minuutissa. Harkitse istunnon uudistamista välttääksesi uloskirjautumisen."
+
 #: lib/teslamate_web/live/settings_live/index.html.heex:185
 #, elixir-autogen, elixir-format
 msgid "Car Order"

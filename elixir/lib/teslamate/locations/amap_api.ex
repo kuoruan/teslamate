@@ -1,15 +1,12 @@
 defmodule TeslaMate.Locations.AmapApi do
-  @version Mix.Project.config()[:version]
-
   alias TeslaMate.Locations.CoordConverter
 
   defp client do
     Tesla.client(
       [
         {Tesla.Middleware.BaseUrl, "https://restapi.amap.com"},
-        {Tesla.Middleware.Headers, [{"user-agent", "TeslaMate/#{@version}"}]},
-        Tesla.Middleware.JSON,
-        {Tesla.Middleware.Logger, debug: true, level: &log_level/1}
+        {Tesla.Middleware.Headers, [{"user-agent", "TeslaMate/#{TeslaMate.Version.version()}"}]},
+        Tesla.Middleware.JSON
       ],
       {Tesla.Adapter.Finch, name: TeslaMate.HTTP, receive_timeout: 30_000}
     )
@@ -35,15 +32,21 @@ defmodule TeslaMate.Locations.AmapApi do
     # 高德地图使用 GCJ-02 坐标系，不支持 WGS-84 直接查询
     gcj_coord = CoordConverter.wgs_to_gcj(wgs_coord)
 
+    params = [
+      key: key,
+      location: "#{gcj_coord.lon},#{gcj_coord.lat}",
+      output: :json,
+      extensions: :all,
+      radius: 500,
+      roadlevel: 0
+    ]
+
     params =
-      [
-        key: key,
-        location: "#{gcj_coord.lon},#{gcj_coord.lat}",
-        output: :json,
-        extensions: :all,
-        radius: 500,
-        roadlevel: 0
-      ] ++ if(sig, do: [sig: sig], else: [])
+      if sig in [nil, ""] do
+        params
+      else
+        params ++ [sig: amap_signature(params, sig)]
+      end
 
     with {:ok, address_raw} <- query("/v3/geocode/regeo", lang, params),
          {:ok, address} <-
@@ -61,6 +64,19 @@ defmodule TeslaMate.Locations.AmapApi do
       {:ok, %Tesla.Env{} = env} -> {:error, reason: "Unexpected response", env: env}
       {:error, reason} -> {:error, reason}
     end
+  end
+
+  # 高德数字签名（官方 FAQ 41181）：请求参数（含 key）按参数名升序拼接为
+  # k1=v1&k2=v2...，末尾拼接私钥（控制台 SK），取 UTF-8 MD5 摘要的十六进制
+  # 作为 sig 参数（FAQ 未注明大小写，此处用大写）；发送时由 Tesla 做 urlencode
+  defp amap_signature(params, private_key) do
+    preimage =
+      params
+      |> Enum.sort_by(fn {name, _value} -> to_string(name) end)
+      |> Enum.map(fn {name, value} -> "#{name}=#{value}" end)
+      |> Enum.join("&")
+
+    :crypto.hash(:md5, preimage <> private_key) |> Base.encode16()
   end
 
   # 高德地图默认值
@@ -161,8 +177,4 @@ defmodule TeslaMate.Locations.AmapApi do
   # 是否是直辖市
   defp is_municipality?(citycode) when citycode in ["010", "021", "022", "023"], do: true
   defp is_municipality?(_), do: false
-
-  defp log_level({:ok, %Tesla.Env{} = env}) when env.status >= 400, do: :warning
-  defp log_level({:ok, %Tesla.Env{}}), do: :info
-  defp log_level({:error, _reason}), do: :error
 end

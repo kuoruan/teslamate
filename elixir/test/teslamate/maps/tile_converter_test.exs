@@ -91,15 +91,19 @@ defmodule TeslaMate.Maps.TileConverterTest do
   end
 
   describe "WGS to BD conversion" do
-    test "wgs_to_bd round trip approximation" do
-      zoom = 10
-      x = 512
-      y = 341
+    test "wgs_to_bd round trip near Tiananmen (Beijing)" do
+      # 天安门附近的 WGS84 Web-Mercator 瓦片 (zoom 15: 26978, 12416)
+      zoom = 15
+      x = 26_978
+      y = 12_416
 
       {z_bd, x_bd, y_bd} = TileConverter.wgs_to_bd(zoom, x, y)
       {z_wgs, x_wgs, y_wgs} = TileConverter.bd_to_wgs(z_bd, x_bd, y_bd)
 
+      # 同号 zoom：百度 z15 瓦片（分辨率 2^(z-18) m/px）粒度与 Web-Mercator z15 不同
+      assert {z_bd, x_bd, y_bd} == {15, 6_327, 2_356}
       assert z_wgs == zoom
+      # 两端都按瓦片角点取整，往返应回到原 WGS 瓦片邻域
       assert abs(x_wgs - x) <= 1
       assert abs(y_wgs - y) <= 1
     end
@@ -119,13 +123,15 @@ defmodule TeslaMate.Maps.TileConverterTest do
 
   describe "BD to WGS conversion" do
     test "bd_to_wgs basic conversion" do
-      zoom = 10
-      x = 512
-      y = 341
+      # 天安门 BD09 (116.3973, 39.9087) 所在的百度瓦片（z18）
+      {z_bd, x_bd, y_bd} = TileConverter.baidu_coord_to_tile(18, %{lon: 116.3973, lat: 39.9087})
 
-      {z_wgs, x_wgs, y_wgs} = TileConverter.bd_to_wgs(zoom, x, y)
+      assert {z_bd, x_bd, y_bd} == {18, 50_614, 18_847}
 
-      assert {z_wgs, x_wgs, y_wgs} == {10, 1369, -61}
+      # 先还原为 BD09 -> WGS84 经纬度，再映射到同号 zoom 的 Web-Mercator 瓦片
+      {z_wgs, x_wgs, y_wgs} = TileConverter.bd_to_wgs(z_bd, x_bd, y_bd)
+
+      assert {z_wgs, x_wgs, y_wgs} == {18, 215_819, 99_337}
     end
 
     test "bd_to_wgs with zoom 0" do

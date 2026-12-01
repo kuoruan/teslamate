@@ -87,12 +87,16 @@ defmodule TeslaMate.Maps.TileConverter do
 
   @doc """
   将百度地图瓦片坐标 (zoom, x, y) 转换为 WGS84 坐标系下的瓦片坐标
+
+  百度瓦片先还原为 BD09 经纬度，再转回 WGS84，最后映射到同号 zoom 的
+  Web-Mercator 瓦片。
   """
   @spec bd_to_wgs(integer(), integer(), integer()) :: {integer(), integer(), integer()}
   def bd_to_wgs(zoom, x, y) do
-    coord = baidu_tile_to_coord(zoom, x, y)
+    bd09_coord = baidu_tile_to_coord(zoom, x, y)
+    wgs_coord = bd09_coord |> CoordConverter.bd_to_gcj() |> CoordConverter.gcj_to_wgs()
 
-    coord_to_tile(zoom, coord)
+    coord_to_tile(zoom, wgs_coord)
   end
 
   @doc """

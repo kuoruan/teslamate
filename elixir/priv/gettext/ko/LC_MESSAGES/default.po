@@ -994,6 +994,7 @@ msgstr "웹 접근 인증 정보"
 #, elixir-autogen, elixir-format
 msgid "Your session will expire in less than 5 minutes. Consider renewing your session to avoid being logged out."
 msgstr "세션이 5분 이내에 만료됩니다. 로그아웃되지 않도록 세션 갱신을 고려하세요."
+
 #: lib/teslamate_web/live/settings_live/index.html.heex:185
 #, elixir-autogen, elixir-format
 msgid "Car Order"

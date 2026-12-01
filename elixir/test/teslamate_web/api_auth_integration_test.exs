@@ -5,6 +5,12 @@ defmodule TeslaMateWeb.ApiAuthIntegrationTest do
 
   alias TeslaMate.WebAuth
 
+  # /api pipeline 含 RateLimit，测试需有限流表（由 Store 进程创建并拥有）
+  setup do
+    start_supervised!(TeslaMateWeb.Plugs.RateLimit.Store)
+    :ok
+  end
+
   # Mock HTTP responses to avoid external dependencies
   defp http_mock do
     {Tesla.Adapter.Finch, [],

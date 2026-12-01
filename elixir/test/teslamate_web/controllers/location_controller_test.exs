@@ -5,6 +5,12 @@ defmodule TeslaMateWeb.LocationControllerTest do
 
   alias TeslaMate.Locations.Geocoder
 
+  # /api pipeline 含 RateLimit，测试需有限流表（由 Store 进程创建并拥有）
+  setup do
+    start_supervised!(TeslaMateWeb.Plugs.RateLimit.Store)
+    :ok
+  end
+
   describe "geocoder_reverse/2" do
     test "uses lang from query params when provided", %{conn: conn} do
       with_mock Geocoder, reverse_lookup: fn _, _, _ -> {:ok, %{address: "Test Address"}} end do
@@ -80,6 +86,17 @@ defmodule TeslaMateWeb.LocationControllerTest do
       conn =
         conn
         |> get("/api/location/geocoder/reverse", %{"lat" => "invalid", "lon" => "116.4074"})
+
+      assert json_response(conn, 400) == %{"error" => "Invalid latitude or longitude"}
+    end
+
+    test "returns error for non-string (array) coordinates", %{conn: conn} do
+      conn =
+        conn
+        |> get("/api/location/geocoder/reverse", %{
+          "lat" => ["39.9042", "39.9043"],
+          "lon" => ["116.4074"]
+        })
 
       assert json_response(conn, 400) == %{"error" => "Invalid latitude or longitude"}
     end

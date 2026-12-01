@@ -5,7 +5,8 @@ defmodule TeslaMateWeb.LocationController do
   alias TeslaMate.Settings.GlobalSettings
   alias TeslaMate.Locations.Geocoder
 
-  def geocoder_reverse(conn, %{"lat" => lat, "lon" => lon} = params) do
+  def geocoder_reverse(conn, %{"lat" => lat, "lon" => lon} = params)
+      when is_binary(lat) and is_binary(lon) do
     lang = get_language(conn, params)
 
     case {Float.parse(lat), Float.parse(lon)} do
@@ -25,6 +26,13 @@ defmodule TeslaMateWeb.LocationController do
         |> put_status(:bad_request)
         |> json(%{error: "Invalid latitude or longitude"})
     end
+  end
+
+  # 数组参数（如 ?lat[]=1）会让 Float.parse/1 抛错
+  def geocoder_reverse(conn, %{"lat" => _lat, "lon" => _lon}) do
+    conn
+    |> put_status(:bad_request)
+    |> json(%{error: "Invalid latitude or longitude"})
   end
 
   def geocoder_reverse(conn, _params) do

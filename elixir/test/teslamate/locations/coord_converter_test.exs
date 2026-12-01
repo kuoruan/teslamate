@@ -5,16 +5,17 @@ defmodule TeslaMate.Locations.CoordConverterTest do
 
   # 测试用的坐标点
   @beijing_wgs %{lat: 39.9042, lon: 116.4074}
-  @beijing_gcj %{lat: 39.9100, lon: 116.4135}
-  @beijing_bd %{lat: 39.9165, lon: 116.4200}
+  # 精确参考值：由本模块同一转换算法计算得出（GCJ 偏移约 0.006°，恒等实现必然失败）
+  @beijing_gcj %{lat: 39.90560334316507, lon: 116.41364225378803}
+  @beijing_bd %{lat: 39.91186533561899, lon: 116.42004633029816}
 
   @shanghai_wgs %{lat: 31.2304, lon: 121.4737}
-  @shanghai_gcj %{lat: 31.2356, lon: 121.4806}
+  @shanghai_gcj %{lat: 31.22845773757727, lon: 121.47822305927693}
 
   # 旧金山
   @foreign_coord %{lat: 37.7749, lon: -122.4194}
-  # 允许的误差范围（经纬度）
-  @tolerance 0.01
+  # 允许的误差范围（经纬度）；必须小于 GCJ 偏移量级，且覆盖反向近似转换的残余误差
+  @tolerance 1.0e-5
 
   describe "distance/2" do
     test "calculates zero distance for same coordinates" do

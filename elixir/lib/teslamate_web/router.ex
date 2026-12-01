@@ -34,15 +34,18 @@ defmodule TeslaMateWeb.Router do
   pipeline :api do
     plug :accepts, ["json"]
 
+    # Rate-limit before Basic Auth: the API shares the web password
+    plug TeslaMateWeb.Plugs.RateLimit, name: :api, max: 120, window_ms: 60_000
+
     plug TeslaMateWeb.Plugs.ApiAuth
   end
 
   pipeline :web_auth_rate_limit do
-    plug TeslaMateWeb.Plugs.RateLimit, max: 30, window_ms: 60_000
+    plug TeslaMateWeb.Plugs.RateLimit, name: :web_auth, max: 30, window_ms: 60_000
   end
 
   pipeline :map_rate_limit do
-    plug TeslaMateWeb.Plugs.RateLimit, max: 60, window_ms: 60_000
+    plug TeslaMateWeb.Plugs.RateLimit, name: :map, max: 60, window_ms: 60_000
   end
 
   scope "/", TeslaMateWeb do

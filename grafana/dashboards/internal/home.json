@@ -63,26 +63,6 @@
       },
       "pluginVersion": "13.3.0",
       "type": "text"
-    },
-    {
-      "fieldConfig": {
-        "defaults": {},
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 20,
-        "w": 2,
-        "x": 22,
-        "y": 0
-      },
-      "id": 3,
-      "options": {
-        "feedUrl": "https://api.cors.lol/?url=https://github.com/teslamate-org/teslamate/tags.atom",
-        "showImage": false
-      },
-      "pluginVersion": "12.4.0",
-      "title": "发布版本",
-      "type": "news"
     }
   ],
   "preload": false,

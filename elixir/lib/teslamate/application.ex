@@ -13,8 +13,6 @@ defmodule TeslaMate.Application do
 
     TeslaMate.DatabaseCheck.check_postgres_version()
 
-    TeslaMateWeb.Plugs.RateLimit.init_table()
-
     Supervisor.start_link(children(), strategy: :one_for_one, name: TeslaMate.Supervisor)
   end
 
@@ -32,6 +30,7 @@ defmodule TeslaMate.Application do
           {Phoenix.PubSub, name: TeslaMate.PubSub},
           {TeslaMate.Mutex, name: TeslaMate.Settings.language_change_mutex()},
           {TeslaMate.Mutex, TeslaMate.Locations.nominatim_mutex()},
+          TeslaMateWeb.Plugs.RateLimit.Store,
           TeslaMateWeb.Endpoint,
           TeslaMate.Terrain,
           TeslaMate.Terrain.Repair,
@@ -51,6 +50,7 @@ defmodule TeslaMate.Application do
           {Phoenix.PubSub, name: TeslaMate.PubSub},
           {TeslaMate.Mutex, name: TeslaMate.Settings.language_change_mutex()},
           {TeslaMate.Mutex, TeslaMate.Locations.nominatim_mutex()},
+          TeslaMateWeb.Plugs.RateLimit.Store,
           TeslaMateWeb.Endpoint,
           {TeslaMate.Terrain, disabled: true},
           {TeslaMate.Repair, limit: 250},
