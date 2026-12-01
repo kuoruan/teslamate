@@ -9,7 +9,7 @@
 msgid ""
 msgstr "Language: zh_Hant\n"
 
-#: lib/teslamate_web/components/map_components.ex:107
+#: lib/teslamate_web/components/map_components.ex:108
 #, elixir-autogen, elixir-format
 msgid "Base map"
 msgstr "底圖"

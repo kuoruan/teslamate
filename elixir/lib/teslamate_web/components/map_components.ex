@@ -102,6 +102,7 @@ defmodule TeslaMateWeb.MapComponents do
       <div class="level-right">
         <div class="select is-small">
           <select
+            id="base-map-select"
             data-tile-layer={tile_layer()}
             phx-hook="BaseMapSelect"
             aria-label={gettext("Base map")}
