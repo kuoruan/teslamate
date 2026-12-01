@@ -12,7 +12,7 @@
       "version": "29.0.5"
     },
     "ghcr.io/rabdulwahhab/devcontainer-features/elixir-asdf:1": {
-      "version": "1.20.3-otp-29"
+      "version": "1.20.4-otp-29"
     },
     "ghcr.io/devcontainers-extra/features/node-asdf:0": {}
   },
