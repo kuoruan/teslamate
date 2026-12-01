@@ -123,6 +123,7 @@ export const ConfirmGeoFenceDeletion = {
   },
 };
 
+import { basemapFor } from "./basemap";
 import {
   Map as M,
   TileLayer,
@@ -201,15 +202,18 @@ function createSvgRenderer() {
 }
 
 function createMap(opts) {
+  const { layer, crs } = basemapFor(opts.tileLayer);
+
   const map = new M(opts.elId != null ? `map_${opts.elId}` : "map", {
     ...opts,
+    crs,
     renderer: createSvgRenderer(),
   });
 
-  const { url, options } = opts.tileLayer;
-  const osm = new TileLayer(url, options);
+  const osm = new TileLayer(layer.url, layer.options);
 
-  if (opts.enableHybridLayer) {
+  // The satellite hybrid is a WGS-84 Google layer and cannot match GCJ-02 tiles.
+  if (opts.enableHybridLayer && layer.coord !== "gcj") {
     const hybrid = new TileLayer(
       "http://{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}",
       { maxZoom: 20, subdomains: ["mt0", "mt1", "mt2", "mt3"] },
@@ -505,6 +509,8 @@ export const NumericInput = {
     };
   },
 };
+
+export { BaseMapSelect } from "./basemap";
 
 export const ThemeSelector = {
   mounted() {

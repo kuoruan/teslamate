@@ -102,8 +102,8 @@
       "options": {
         "basemap": {
           "config": {
-            "attribution": "Open street map",
-            "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            "attribution": "${map_url:text}",
+            "url": "${map_url}"
           },
           "name": "Layer 0",
           "type": "xyz"
@@ -182,7 +182,7 @@
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
-          "rawSql": "with unioned_positions as (\n\n    -- fetch all positions based on start_date of drives so the map aligns with data shown in other panels\n    select p.*\n    from positions p\n             inner join drives d on p.drive_id = d.id\n    where p.car_id = $car_id and $__timeFilter(d.start_date)\n\n    union all\n\n    -- get all positions logged while not driving\n    select *\n    from positions p\n    where p.car_id = $car_id and drive_id is null and $__timeFilter(date))\n\nSELECT $__timeGroup(date, '5s')                AS time,\n       avg(latitude)                           AS latitude,\n       avg(longitude)                          AS longitude\nfrom unioned_positions\nGROUP BY 1\nORDER BY 1 ASC",
+          "rawSql": "with unioned_positions as (\n\n    -- fetch all positions based on start_date of drives so the map aligns with data shown in other panels\n    select p.*\n    from positions p\n             inner join drives d on p.drive_id = d.id\n    where p.car_id = $car_id and $__timeFilter(d.start_date)\n\n    union all\n\n    -- get all positions logged while not driving\n    select *\n    from positions p\n    where p.car_id = $car_id and drive_id is null and $__timeFilter(date))\n\nSELECT $__timeGroup(date, '5s')                AS time,\n       lat_for_map('$map_url', avg(latitude), avg(longitude))    AS latitude,\n       lng_for_map('$map_url', avg(latitude), avg(longitude))    AS longitude\nfrom unioned_positions\nGROUP BY 1\nORDER BY 1 ASC",
           "refId": "A",
           "sql": {
             "columns": [
@@ -2761,6 +2761,39 @@
   ],
   "templating": {
     "list": [
+      {
+        "current": {
+          "selected": true,
+          "text": "OpenStreetMap",
+          "value": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        },
+        "label": "地图源",
+        "name": "map_url",
+        "options": [
+          {
+            "selected": true,
+            "text": "OpenStreetMap",
+            "value": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          },
+          {
+            "selected": false,
+            "text": "高德地图",
+            "value": "https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=7&x={x}&y={y}&z={z}"
+          },
+          {
+            "selected": false,
+            "text": "高德卫星",
+            "value": "https://webst01.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}"
+          },
+          {
+            "selected": false,
+            "text": "Google 地图",
+            "value": "https://mt0.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"
+          }
+        ],
+        "query": "OpenStreetMap : https://tile.openstreetmap.org/{z}/{x}/{y}.png,高德地图 : https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=7&x={x}&y={y}&z={z},高德卫星 : https://webst01.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z},Google 地图 : https://mt0.google.com/vt/lyrs=m&x={x}&y={y}&z={z}",
+        "type": "custom"
+      },
       {
         "current": {},
         "datasource": {

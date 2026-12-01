@@ -17,8 +17,8 @@ defmodule TeslaMate.Locations.Geocoder do
 
   defp get(url, opts), do: Tesla.get(client(), url, opts)
 
-  # 格式化上游错误，避免将 %Tesla.Env{} 整体 inspect 进日志
-  # (env.query / env.headers 含 API key 与签名)
+  # Format upstream errors without inspecting %Tesla.Env{} into the log:
+  # its query and headers carry the API key and signature.
   defp format_error(reason) when is_list(reason) do
     case Keyword.get(reason, :reason) do
       text when is_binary(text) ->
@@ -35,7 +35,7 @@ defmodule TeslaMate.Locations.Geocoder do
     end
   end
 
-  # %Tesla.Error.env 含完整 query（key/sn/sig），不能整体 inspect
+  # %Tesla.Error.env carries the full query (key/sn/sig), so never inspect it.
   defp format_error(%Tesla.Error{reason: reason}) when is_binary(reason), do: reason
   defp format_error(%Tesla.Error{}), do: "tesla error"
 

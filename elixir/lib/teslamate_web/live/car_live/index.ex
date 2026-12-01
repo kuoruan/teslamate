@@ -6,6 +6,7 @@ defmodule TeslaMateWeb.CarLive.Index do
   alias TeslaMate.{Log, Settings, Vehicles}
   alias TeslaMate.Settings.GlobalSettings
   alias TeslaMateWeb.VehicleReload
+  import TeslaMateWeb.MapComponents
 
   on_mount {TeslaMateWeb.InitAssigns, :locale}
 

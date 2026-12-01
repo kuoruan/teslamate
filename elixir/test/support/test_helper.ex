@@ -1,18 +1,34 @@
 defmodule TestHelper do
   import ExUnit.Assertions
 
-  # Asserts that the page's map gets a tile layer, and that the page
-  # preconnects to the server of exactly that tile layer.
+  # Asserts that the page's map gets base maps, and that the page
+  # preconnects to the servers of exactly those base maps.
   def assert_tile_preconnect(html) do
     document = Floki.parse_document!(html)
 
-    assert [tile_layer] =
-             document |> Floki.find("[data-tile-layer]") |> Floki.attribute("data-tile-layer")
+    assert [tile_layers] =
+             document
+             |> Floki.find("[data-tile-layer]")
+             |> Floki.attribute("data-tile-layer")
 
-    assert %{"url" => url, "options" => %{}} = Jason.decode!(tile_layer)
-    %URI{scheme: scheme, host: host} = URI.parse(url)
+    assert %{"layers" => layers} = Jason.decode!(tile_layers)
 
-    assert [_] = Floki.find(document, ~s(link[rel=preconnect][href="#{scheme}://#{host}"]))
+    for layer <- layers do
+      %URI{scheme: scheme, host: host} = URI.parse(tile_url(layer))
+
+      assert [_] =
+               Floki.find(document, ~s(link[rel=preconnect][href="#{scheme}://#{host}"]))
+    end
+  end
+
+  defp tile_url(layer) do
+    case layer do
+      %{"options" => %{"subdomains" => [first | _]}} ->
+        String.replace(layer["url"], "{s}", first)
+
+      _ ->
+        layer["url"]
+    end
   end
 
   # A lookup over the network (Nominatim, an SRTM tile download) takes a

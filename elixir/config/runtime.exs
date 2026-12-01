@@ -117,6 +117,11 @@ config :teslamate,
 config :teslamate,
   trust_forwarded_for: System.get_env("TRUST_FORWARDED_FOR") in ["true", "1"]
 
+# Base map of the web interface: `osm` (WGS-84) or `amap` (GCJ-02). When set
+# to `amap`, stored WGS-84 coordinates are converted for display only.
+config :teslamate,
+  map_tile_source: System.get_env("WEB_MAP_TILE_SOURCE", "osm")
+
 case System.get_env("DATABASE_SOCKET_DIR") do
   nil ->
     config :teslamate, TeslaMate.Repo,
