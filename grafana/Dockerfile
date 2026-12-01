@@ -1,6 +1,14 @@
-# Ensure selecting a tag that is available for arm64 and amd64
-# https://hub.docker.com/r/grafana/grafana/tags
-FROM grafana/grafana:13.1.3
+# NOTICE and LICENSE, made read-only here: --chmod on the final COPY would also
+# apply to the directory it creates and lock out the runtime user.
+FROM scratch AS legal
+COPY --chmod=444 NOTICE LICENSE /legal/
+
+# Use a tag published for both linux/amd64 and linux/arm64, see
+# https://hub.docker.com/r/grafana/grafana/tags. The digest pins the tag's
+# multi-platform index; Docker pulls by digest alone, so update both. Get it:
+#   nix shell nixpkgs#crane -c crane digest grafana/grafana:13.3.2
+#   docker buildx imagetools inspect grafana/grafana:13.3.2  (Digest: line)
+FROM grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
 
 ENV GF_ANALYTICS_REPORTING_ENABLED=false \
     GF_ANALYTICS_CHECK_FOR_UPDATES=false \
@@ -28,20 +36,22 @@ ENV GF_ANALYTICS_REPORTING_ENABLED=false \
     DATABASE_PORT=5432 \
     DATABASE_SSL_MODE=disable
 
+COPY --from=legal /legal/ /usr/share/doc/teslamate/
+
 USER grafana
 
-COPY logo.svg /usr/share/grafana/public/build/img/grafana_icon.svg
+COPY grafana/logo.svg /usr/share/grafana/public/build/img/grafana_icon.svg
 
 RUN LOGO_PATH=$(find /usr/share/grafana/public/build/static/img/ -type f -name 'grafana_icon.*.svg') && \
     cp /usr/share/grafana/public/build/img/grafana_icon.svg "$LOGO_PATH" || true
 
-COPY favicon.png /usr/share/grafana/public/build/img/fav32.png
-COPY apple-touch-icon.png /usr/share/grafana/public/build/img/apple-touch-icon.png
+COPY grafana/favicon.png /usr/share/grafana/public/build/img/fav32.png
+COPY grafana/apple-touch-icon.png /usr/share/grafana/public/build/img/apple-touch-icon.png
 
-COPY datasource.yml /etc/grafana/provisioning/datasources/
-COPY dashboards.yml /etc/grafana/provisioning/dashboards/
-COPY dashboards/internal/*.json /dashboards_internal/
-COPY dashboards/reports/*.json /dashboards_reports/
-COPY dashboards/*.json /dashboards/
+COPY grafana/datasource.yml /etc/grafana/provisioning/datasources/
+COPY grafana/dashboards.yml /etc/grafana/provisioning/dashboards/
+COPY grafana/dashboards/internal/*.json /dashboards_internal/
+COPY grafana/dashboards/reports/*.json /dashboards_reports/
+COPY grafana/dashboards/*.json /dashboards/
 
 EXPOSE 3000

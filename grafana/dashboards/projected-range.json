@@ -59,6 +59,7 @@
     {
       "icon": "dashboard",
       "tags": [],
+      "targetBlank": true,
       "title": "TeslaMate",
       "tooltip": "",
       "type": "link",
@@ -225,7 +226,7 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "13.1.1",
+      "pluginVersion": "13.3.0",
       "targets": [
         {
           "datasource": {
@@ -464,7 +465,7 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "13.1.1",
+      "pluginVersion": "13.3.0",
       "targets": [
         {
           "datasource": {
@@ -691,7 +692,7 @@
           "sort": "none"
         }
       },
-      "pluginVersion": "13.1.1",
+      "pluginVersion": "13.3.0",
       "targets": [
         {
           "datasource": {

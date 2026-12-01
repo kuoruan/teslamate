@@ -6,8 +6,11 @@ on:
 env:
   ELIXIR_ASSERT_TIMEOUT: 1000
 
-permissions:
-  contents: read
+permissions: {}
+
+defaults:
+  run:
+    working-directory: elixir
 
 jobs:
   verify_dependencies_and_static_analysis:
@@ -19,10 +22,12 @@ jobs:
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Elixir and Cache Dependencies
         id: setup-elixir-and-cache-deps
-        uses: ./.github/actions/setup-elixir-and-cache-deps
+        uses: $/.github/actions/setup-elixir-and-cache-deps
         with:
           mix-env: dev
 
@@ -45,7 +50,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-${{ steps.setup-elixir-and-cache-deps.outputs.elixir-version }}-${{ steps.setup-elixir-and-cache-deps.outputs.otp-version }}-plt
           path: |
-            priv/plts
+            elixir/priv/plts
 
       - name: Create Persistent Lookup Tables (PLTs) for Dialyzer
         if: steps.plt_cache.outputs.cache-hit != 'true'
@@ -59,7 +64,7 @@ jobs:
           key: |
             ${{ runner.os }}-${{ steps.setup-elixir-and-cache-deps.outputs.elixir-version }}-${{ steps.setup-elixir-and-cache-deps.outputs.otp-version }}-plt
           path: |
-            priv/plts
+            elixir/priv/plts
 
       - name: Run dialyzer for static analysis
         run: mix dialyzer --format github

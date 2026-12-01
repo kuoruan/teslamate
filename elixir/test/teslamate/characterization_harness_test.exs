@@ -1,0 +1,236 @@
+defmodule TeslaMate.CharacterizationHarnessTest do
+  use ExUnit.Case, async: true
+
+  alias TeslaMate.Characterization
+  alias TeslaMate.Characterization.JsonNumber
+
+  describe "record_mode/1" do
+    test "absent, empty, 0 and false mean off" do
+      for value <- [nil, "", "0", "false"] do
+        assert Characterization.record_mode(value) == :off
+      end
+    end
+
+    test "1 and true record missing goldens" do
+      assert Characterization.record_mode("1") == :missing
+      assert Characterization.record_mode("true") == :missing
+    end
+
+    test "all re-records everything" do
+      assert Characterization.record_mode("all") == :all
+    end
+
+    test "only:<name> targets one golden, tree-scoped — identifiers cannot collide with modes" do
+      assert Characterization.record_mode("only:drive") == {:only, {:content, "drive"}}
+      assert Characterization.record_mode("only:all") == {:only, {:content, "all"}}
+
+      assert Characterization.record_mode("only:selftest/pipeline") ==
+               {:only, {:selftest, "pipeline"}}
+    end
+
+    test "unknown values raise instead of silently selecting a mode" do
+      assert_raise ArgumentError, fn -> Characterization.record_mode("yes") end
+      assert_raise ArgumentError, fn -> Characterization.record_mode("only:") end
+      assert_raise ArgumentError, fn -> Characterization.record_mode("only:selftest/") end
+    end
+  end
+
+  describe "index_events/1" do
+    test "serve indices go to API events only — deliveries stay uncounted" do
+      events = [
+        {:ok, :a},
+        {:stream_delivery, :frame1},
+        {:call_delivery, :suspend_logging},
+        {:clock_delivery, 1_704_067_500_000},
+        {:repair_delivery, :elevation},
+        {:snapshot, {:ok, :b}},
+        {:ok, :c}
+      ]
+
+      assert {indexed, 3} = Characterization.index_events(events)
+
+      assert indexed == [
+               {:api, 1, {:ok, :a}},
+               {:stream_delivery, :frame1},
+               {:call_delivery, :suspend_logging},
+               {:clock_delivery, 1_704_067_500_000},
+               {:repair_delivery, :elevation},
+               {:api, 2, {:snapshot, {:ok, :b}}},
+               {:api, 3, {:ok, :c}}
+             ]
+    end
+  end
+
+  describe "two_call_cycle?/2" do
+    test "only probe followed by strict fetch is one cycle" do
+      assert Characterization.two_call_cycle?(:get_vehicle, :get_vehicle_with_state)
+      refute Characterization.two_call_cycle?(:get_vehicle_with_state, :get_vehicle)
+      refute Characterization.two_call_cycle?(:get_vehicle_with_state, :get_vehicle_with_state)
+      refute Characterization.two_call_cycle?(:get_vehicle, :get_vehicle)
+    end
+  end
+
+  describe "expect_restart?/1" do
+    test "true declares it, absence does not" do
+      assert Characterization.expect_restart?(%{
+               "expect_restart" => true,
+               "await" => %{"positions" => 2}
+             })
+
+      refute Characterization.expect_restart?(%{})
+    end
+
+    test "a declaration without an await convergence outcome raises" do
+      assert_raise RuntimeError, ~r/requires a declared convergence outcome/, fn ->
+        Characterization.expect_restart?(%{"expect_restart" => true, "description" => "probe"})
+      end
+    end
+
+    test "non-boolean values raise instead of silently declaring" do
+      assert_raise ArgumentError, ~r/must be true or absent/, fn ->
+        Characterization.expect_restart?(%{"expect_restart" => "yes", "description" => "probe"})
+      end
+    end
+  end
+
+  describe "canonical_payload/1" do
+    test "scalar payloads stay untouched strings" do
+      assert Characterization.canonical_payload("80") == "80"
+      assert Characterization.canonical_payload("true") == "true"
+      assert Characterization.canonical_payload("online") == "online"
+    end
+
+    test "JSON objects and arrays are stored decoded, their numbers as tokens" do
+      assert Characterization.canonical_payload(~s({"b":1,"a":2})) ==
+               %{"a" => %JsonNumber{token: "2"}, "b" => %JsonNumber{token: "1"}}
+
+      assert Characterization.canonical_payload("[1,2]") ==
+               [%JsonNumber{token: "1"}, %JsonNumber{token: "2"}]
+    end
+
+    test "a number keeps its notation" do
+      plain = Characterization.canonical_payload(~s({"longitude":-0.000538}))
+      exponent = Characterization.canonical_payload(~s({"longitude":-5.38e-4}))
+
+      assert plain == %{"longitude" => %JsonNumber{token: "-0.000538"}}
+      assert exponent == %{"longitude" => %JsonNumber{token: "-5.38e-4"}}
+
+      assert {["longitude"], %JsonNumber{token: "-0.000538"}, %JsonNumber{token: "-5.38e-4"}} =
+               Characterization.diff(plain, exponent)
+    end
+
+    test "digits inside strings are no numbers" do
+      payload = ~s({"s":"-1e5 \\\" 2026.20.1","n":[1,-2.5E+3,{"x":0.0}],"t":true})
+
+      assert Characterization.canonical_payload(payload) == %{
+               "s" => ~s(-1e5 " 2026.20.1),
+               "n" => [
+                 %JsonNumber{token: "1"},
+                 %JsonNumber{token: "-2.5E+3"},
+                 %{"x" => %JsonNumber{token: "0.0"}}
+               ],
+               "t" => true
+             }
+    end
+
+    test "invalid JSON that merely looks structural is kept verbatim" do
+      assert Characterization.canonical_payload("{not json") == "{not json"
+    end
+  end
+
+  describe "read_golden/1 and encode_golden/1" do
+    test "a golden pins the notation of a JSON payload number" do
+      recorded = %{
+        "database" => %{"positions" => [%{"odometer" => 13000.000001}]},
+        "mqtt" => %{
+          "teslamate/cars/$car/location" => [
+            Characterization.canonical_payload(~s({"latitude":51.476852,"longitude":-0.000538}))
+          ]
+        }
+      }
+
+      golden = recorded |> Characterization.encode_golden() |> Characterization.read_golden()
+
+      assert golden == recorded
+      assert Characterization.encode_golden(recorded) =~ ~s("longitude": -0.000538)
+
+      exponent =
+        put_in(recorded, ["mqtt", "teslamate/cars/$car/location"], [
+          Characterization.canonical_payload(~s({"latitude":51.476852,"longitude":-5.38e-4}))
+        ])
+
+      assert {["mqtt", "teslamate/cars/$car/location", "[0]", "longitude"],
+              %JsonNumber{token: "-0.000538"}, %JsonNumber{token: "-5.38e-4"}} =
+               Characterization.diff(golden, exponent)
+    end
+
+    test "only the MQTT section is read as tokens" do
+      golden = Characterization.read_golden(~s({"database":{"a":[1.5]},"mqtt":{"t":[{"n":1.5}]}}))
+
+      assert golden == %{
+               "database" => %{"a" => [1.5]},
+               "mqtt" => %{"t" => [%{"n" => %JsonNumber{token: "1.5"}}]}
+             }
+    end
+  end
+
+  describe "canonical_order/1" do
+    test "encodes with sorted keys at every depth" do
+      encoded =
+        %{"b" => 1, "a" => %{"d" => [%{"z" => 1, "y" => 2}], "c" => 2}}
+        |> Characterization.canonical_order()
+        |> Jason.encode!()
+
+      assert encoded == ~s({"a":{"c":2,"d":[{"y":2,"z":1}]},"b":1})
+    end
+  end
+
+  describe "mask_volatile/2" do
+    test "identical values survive" do
+      assert Characterization.mask_volatile(%{"a" => 1}, %{"a" => 1}) == %{"a" => 1}
+    end
+
+    test "differing values are masked" do
+      assert Characterization.mask_volatile(%{"a" => 1}, %{"a" => 2}) == %{"a" => "<volatile>"}
+    end
+
+    test "keys are taken from both runs — a one-sided key is masked, not dropped" do
+      assert Characterization.mask_volatile(%{"a" => 1}, %{"b" => 1}) ==
+               %{"a" => "<volatile>", "b" => "<volatile>"}
+    end
+
+    test "number tokens are values: equal ones survive, differing ones are masked" do
+      one = %JsonNumber{token: "1.0"}
+
+      assert Characterization.mask_volatile(%{"a" => one}, %{"a" => one}) == %{"a" => one}
+
+      assert Characterization.mask_volatile(%{"a" => one}, %{"a" => %JsonNumber{token: "1"}}) ==
+               %{"a" => "<volatile>"}
+    end
+
+    test "lists of equal length mask element-wise, unequal length collapses" do
+      assert Characterization.mask_volatile([1, 2], [1, 3]) == [1, "<volatile>"]
+      assert Characterization.mask_volatile([1], [1, 2]) == "<volatile>"
+    end
+  end
+
+  describe "diff/2" do
+    test "equal structures diff to nil" do
+      assert Characterization.diff(%{"a" => [1, %{"b" => 2}]}, %{"a" => [1, %{"b" => 2}]}) == nil
+    end
+
+    test "reports the path to the first divergence" do
+      assert {["a", "[1]", "b"], 2, 3} =
+               Characterization.diff(%{"a" => [1, %{"b" => 2}]}, %{"a" => [1, %{"b" => 3}]})
+    end
+
+    test "a masked position accepts any actual value" do
+      assert Characterization.diff(%{"a" => "<volatile>"}, %{"a" => 42}) == nil
+    end
+
+    test "a key missing on either side is a divergence" do
+      assert {["a"], 1, :__missing__} = Characterization.diff(%{"a" => 1}, %{})
+      assert {["a"], :__missing__, 1} = Characterization.diff(%{}, %{"a" => 1})
+    end
+  end
+end

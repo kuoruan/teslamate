@@ -1,12 +1,14 @@
 version: 2
 updates:
   - package-ecosystem: "mix"
-    directory: "/"
+    directory: "/elixir"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
 
   - package-ecosystem: "npm"
-    directory: "/assets"
+    directory: "/elixir/assets"
     schedule:
       interval: "monthly"
     cooldown:
@@ -24,15 +26,31 @@ updates:
     cooldown:
       default-days: 7
 
+  - package-ecosystem: "cargo"
+    directory: "/rust"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    groups:
+      opentelemetry-rust:
+        patterns:
+          - "opentelemetry*"
+          - "tracing-opentelemetry"
+
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
 
   - package-ecosystem: "docker"
     directory: "/grafana"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
 
   - package-ecosystem: "github-actions"
     directories:
@@ -44,3 +62,5 @@ updates:
           - "*"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7

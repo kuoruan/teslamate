@@ -2,6 +2,7 @@
   "name": "teslamate",
   "version": "0.0.0",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "scripts": {
     "start": "docusaurus start",
     "build": "docusaurus build",
@@ -14,15 +15,17 @@
     "@docusaurus/plugin-client-redirects": "^3.10.2",
     "@docusaurus/preset-classic": "^3.10.2",
     "classnames": "^2.5.1",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "overrides": {
-    "serialize-javascript": "^7.0.5",
+    "serialize-javascript": "^7.1.3",
     "webpackbar": "^7.0.0",
     "uuid": "^14.0.0",
     "ws": "^8.21.0",
-    "joi": "^17.13.4"
+    "joi": "^17.13.9",
+    "tinypool": "^2.1.2",
+    "postcss-selector-parser": "^7.1.6"
   },
   "browserslist": {
     "production": [

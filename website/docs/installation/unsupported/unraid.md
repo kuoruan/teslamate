@@ -21,7 +21,7 @@ Unlike the Compose installation which sets up the following containers in one go
 
 ### Postgres
 
-1. Go to the Apps tab for the Community Apps and search for postgresql17 (current version supported) and click install.
+1. Go to the Apps tab for the Community Apps and search for postgresql18 (current version supported) and click install.
 2. Verify that no other applications are running on port `5432`
 3. Pick a password of your choosing for the database
 4. Set `POSTGRES_USER` to `teslamate`
@@ -50,15 +50,17 @@ Unlike the Compose installation which sets up the following containers in one go
 
 1. Go to the Apps tab for the Community Apps and search for TeslaMate Grafana and click install.
 2. Verify that no other applications are running on port `3000` (such as another Grafana instance). If so, specify a different port like 3333
-3. Specify the teslamate database name, username, and password
+3. Specify the TeslaMate database name, username, and password
 4. Set the IP of your Unraid server for the host.
 5. Click apply and optionally set the container to autostart
 
 ## Usage
 
-1. Open the web interface [http://your-ip-address:4000](http://localhost:4000) or click on the TeslaMate icon and select WebUI.
-2. Sign in with your Tesla Account
-3. The Grafana dashboards are available at [http://your-ip-address:3000](http://localhost:3000). Log in with the default user `admin` (initial password `admin`) and enter a secure password.
+1. [Generate an access and refresh token](../tokens.md)
+2. Open the web interface [http://your-ip-address:4000](http://localhost:4000) or click on the TeslaMate icon and select WebUI.
+3. Enter the access and refresh token on the sign-in page
+4. The Grafana dashboards are available at [http://your-ip-address:3000](http://localhost:3000). Log in with the default user `admin` (initial password `admin`) and enter a secure password.
+5. In the TeslaMate web interface, go to _Settings → URLs_ and set the _Web App_ and _Dashboards_ URLs, so the links between TeslaMate and Grafana work in both directions.
 
 ## Update
 
@@ -91,9 +93,9 @@ then
 fi
 
 
-BACKUP_DIR="/mnt/user/backups/SQL/postgres17"
+BACKUP_DIR="/mnt/user/backups/SQL/postgres18"
 
-databases=`docker exec postgresql17 psql -U teslamate teslamate -l -t | cut -d'|' -f1 | sed -e 's/ //g' -e '/^$/d'`
+databases=`docker exec postgresql18 psql -U teslamate teslamate -l -t | cut -d'|' -f1 | sed -e 's/ //g' -e '/^$/d'`
 
 for db in $databases; do  if [ "$db" != "postgres" ] && [ "$db" != "template0" ] && [ "$db" != "template1" ] && [ "$db" != "template_postgis" ]; then
     FOLDER=$BACKUP_DIR/$db
@@ -103,7 +105,7 @@ for db in $databases; do  if [ "$db" != "postgres" ] && [ "$db" != "template0" ]
 
     FILENAME=${db}_$(date +%A).sql
     FILEPATH=$FOLDER/$FILENAME
-    docker exec postgresql17 pg_dump --clean -h 127.0.0.1 -U teslamate -d $db > $FILEPATH
+    docker exec postgresql18 pg_dump --clean -h 127.0.0.1 -U teslamate -d $db > $FILEPATH
     tar czf $FILEPATH.tgz -C $FOLDER $FILENAME
     rm $FILEPATH
     fi
@@ -133,8 +135,8 @@ Click **RUN SCRIPT** to test and verify that it works. If you are satisfied, you
 #!/bin/bash
 
 # Define backup directory
-BACKUP_DIR="/mnt/user/backups/SQL/postgres17"
-DB_CONTAINER="postgresql17"
+BACKUP_DIR="/mnt/user/backups/SQL/postgres18"
+DB_CONTAINER="postgresql18"
 DB_NAME="teslamate"
 DB_USER="teslamate"
 

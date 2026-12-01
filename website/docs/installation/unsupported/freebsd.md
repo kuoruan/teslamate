@@ -41,7 +41,7 @@ pkg install erlang
 </details>
 
 <details>
-  <summary>Elixir (v1.17+)</summary>
+  <summary>Elixir (v1.19+ on Erlang/OTP 28+)</summary>
 
 ```bash
 pkg install elixir
@@ -50,11 +50,11 @@ pkg install elixir
 </details>
 
 <details>
-  <summary>Postgres (v16.7+, v17.3+ or v18.0+)</summary>
+  <summary>Postgres (v16.7+, v17.3+, v18.0+ or v19.0+)</summary>
 
 ```bash
-pkg install postgresql18-server
-pkg install postgresql18-contrib
+pkg install postgresql19-server
+pkg install postgresql19-contrib
 echo postgres_enable="yes" >> /etc/rc.conf
 ```
 
@@ -130,6 +130,7 @@ _Note: The superuser privileges can be revoked after running the initial databas
 ## Compile Elixir Project
 
 ```bash
+cd elixir
 mix local.hex --force; mix local.rebar --force
 
 mix deps.get --only prod
@@ -187,7 +188,7 @@ MQTT_HOST=${teslamate_mqtt_host-"localhost"}; export MQTT_HOST
 #MQTT_PASSWORD=${teslamate_mqtt_pass-"mqttpassword"}; export MQTT_PASSWORD
 VIRTUAL_HOST=${teslamate_virtual_host-"teslamate.example.com"}; export VIRTUAL_HOST
 
-COMMAND=${teslamate_command-"${HOME}/_build/prod/rel/teslamate/bin/teslamate"}
+COMMAND=${teslamate_command-"${HOME}/elixir/_build/prod/rel/teslamate/bin/teslamate"}
 
 teslamate_start()
 {
@@ -261,3 +262,15 @@ service teslamate start
    ```
 
    :::
+
+## Usage
+
+1. [Generate an access and refresh token](../tokens.md)
+2. Open the web interface [http://your-ip-address:4000](http://localhost:4000)
+3. Enter the access and refresh token on the sign-in page
+4. The Grafana dashboards are available at [http://your-ip-address:3000](http://localhost:3000). Log in with the default user `admin` (initial password `admin`) and enter a secure password.
+5. In the TeslaMate web interface, go to _Settings → URLs_ and set the _Web App_ and _Dashboards_ URLs, so the links between TeslaMate and Grafana work in both directions.
+
+## Update
+
+To update the running TeslaMate configuration to the latest version, follow: [Upgrading to a new version](../../upgrading.mdx)

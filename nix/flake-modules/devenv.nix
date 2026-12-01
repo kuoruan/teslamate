@@ -51,6 +51,14 @@
             mosquitto_sub
             config.treefmt.build.wrapper
             pkgs.osv-scanner
+            pkgs.reuse # `reuse lint`, same version as the `.#check-reuse` CI check
+            pkgs.zizmor # `zizmor --offline .`, same version as the `.#check-github-actions-security` CI check
+            pkgs.cargo
+            pkgs.clippy
+            pkgs.lldb # debugger for rust-lldb and the editors' lldb-dap
+            pkgs.rust-analyzer
+            pkgs.rustc # rust-analyzer needs rustc on PATH to find the sysroot
+            pkgs.rustfmt
           ]
           ++ builtins.attrValues config.treefmt.build.programs
           ++ optionals stdenv.isLinux [
@@ -59,7 +67,6 @@
           ]
           ++ optional stdenv.isDarwin terminal-notifier;
         enterShell = ''
-          export LOCALES="${config.teslamate.cldr}/priv/cldr";
           export PORT="4000"
           export ENCRYPTION_KEY="your_secure_encryption_key_here"
           export DATABASE_USER="teslamate"
@@ -70,12 +77,12 @@
           export MQTT_HOST="127.0.0.1"
           export MQTT_PORT="${toString mosquitto_port}"
           export RELEASE_COOKIE="1234567890123456789"
-          export TZDATA_DIR="$PWD/tzdata"
+          export TZDATA_DIR="$DEVENV_ROOT/elixir/tzdata"
           export MIX_REBAR3="${config.teslamate.rebar3}/bin/rebar3";
-          mix deps.get
+          MIX_EXS=elixir/mix.exs mix deps.get
         '';
         enterTest = ''
-          mix test
+          mix test --warnings-as-errors
         '';
         processes.mqtt = {
           exec = "${pkgs.mosquitto}/bin/mosquitto -p ${toString mosquitto_port}";

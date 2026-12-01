@@ -1,7 +1,6 @@
 name: Purge PR images
 
 on:
-  workflow_call:
   pull_request:
     types:
       - closed
@@ -13,16 +12,15 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   check_paths:
-    uses: ./.github/workflows/check_paths.yml
+    uses: $/.github/workflows/check_paths.yml
 
   check_if_pr_from_outside_repo:
     needs: check_paths
     if: needs.check_paths.outputs.githubfolder == 'false'
-    uses: ./.github/workflows/check_if_pr_from_outside_repo.yml
+    uses: $/.github/workflows/check_if_pr_from_outside_repo.yml
 
   purge-pr-package:
     name: Delete images from ghcr.io when PR is closed
@@ -31,18 +29,29 @@ jobs:
       - check_if_pr_from_outside_repo
     if: needs.check_paths.outputs.githubfolder == 'false' && needs.check_if_pr_from_outside_repo.outputs.is_pr_from_outside_repo == 'false'
     runs-on: ubuntu-24.04
+    # Only this job deletes images, so only it gets `packages: write`.
+    permissions:
+      contents: read
+      packages: write # required to delete images and build caches from ghcr.io
+    # The cleanup action is not safe to run in parallel against the same
+    # package (see its README), so every job that runs it shares this group.
+    # Each run has its own effect, so runs queue instead of being cancelled
+    # or dropped.
     concurrency:
-      group: "purge-pr-images"
+      group: ghcr-cleanup
+      cancel-in-progress: false
+      queue: max
 
     steps:
       - name: normalize version name to a valid string
         # convert backslashes to dashes, so for example dependabot/x/y/z-1.2.3 works
         id: normalize_version
         shell: bash
+        env:
+          VERSION: ${{ github.head_ref }}
         run: |
-          VERSION="${{ github.head_ref }}"
           NORMALIZED_VERSION="${VERSION//\//-}"
-          echo "normalized_version=${NORMALIZED_VERSION}" >> $GITHUB_OUTPUT
+          echo "normalized_version=${NORMALIZED_VERSION}" >> "$GITHUB_OUTPUT"
 
       - uses: dataaxiom/ghcr-cleanup-action@d52806a0dc70b430571a37da1fde39733ffd640f # v1.2.2
         name: Delete images for teslamate and teslamate/grafana from ghcr.io
@@ -57,15 +66,3 @@ jobs:
           packages: "teslamate"
           token: ${{ secrets.GITHUB_TOKEN }}
           delete-tags: "buildcache-arm64-${{ steps.normalize_version.outputs.normalized_version }},buildcache-amd64-${{ steps.normalize_version.outputs.normalized_version }}"
-
-      # Untagged delete also cascades to attached sha256-* referrers (children).
-      # delete-orphaned-images only catches leftovers whose parent is already gone.
-      - uses: dataaxiom/ghcr-cleanup-action@d52806a0dc70b430571a37da1fde39733ffd640f # v1.2.2
-        name: Delete untagged images from ghcr.io
-        with:
-          packages: "teslamate,teslamate/grafana"
-          token: ${{ secrets.GITHUB_TOKEN }}
-          delete-untagged: "true"
-          delete-ghost-images: "true"
-          delete-orphaned-images: "true"
-          older-than: "1 day"

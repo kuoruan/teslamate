@@ -7,8 +7,13 @@ on:
       - synchronize
       - reopened
     paths:
-      - mix.exs
-      - mix.lock
+      - elixir/mix.exs
+      - elixir/mix.lock
+      # The pinned hash also covers how the deps are fetched: nixpkgs supplies
+      # Elixir and Hex, and package.nix picks their versions and the fetch
+      # arguments.
+      - flake.lock
+      - nix/flake-modules/package.nix
       - "!.github/**" # Important: Exclude PRs related to .github from auto-run
       - "!.github/workflows/**" # Important: Exclude PRs related to .github/workflows from auto-run
       - "!.github/actions/**" # Important: Exclude PRs related to .github/actions from auto-run
@@ -28,13 +33,13 @@ env:
 
 jobs:
   check_paths:
-    uses: ./.github/workflows/check_paths.yml
+    uses: $/.github/workflows/check_paths.yml
 
-  # Runs for every pull request that touches the dependencies, so a stale hash
-  # becomes visible wherever it appears, not just where it is repaired
-  # automatically. Refreshing the hashes means building those dependencies and
-  # therefore running their code, which is why this job receives no secrets or
-  # repository write credentials:
+  # Runs for every pull request that touches the dependencies or how they are
+  # fetched, so a stale hash becomes visible wherever it appears, not just
+  # where it is repaired automatically. Refreshing the hashes means building
+  # those dependencies and therefore running their code, which is why this job
+  # receives no secrets or repository write credentials:
   # it only reports what would have to change and publishes it as a patch.
   # Pushing that change back is left to the commit job below.
   compute:
@@ -59,29 +64,10 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
-      - name: Install Nix
-        uses: nixbuild/nix-quick-install-action@9f63be77f412a248c9d9a65a4c82cf066cdf8f0c # v35
-
-      - name: Nix binary cache
-        uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
+      - name: Set up Nix and the store cache
+        uses: $/.github/actions/setup-nix
         with:
-          # restore and save a cache using this key
-          primary-key: nix-${{ runner.os }}-${{ hashFiles('**/*.nix', '**/flake.lock', 'mix.lock') }}
-          # if there's no cache hit, restore a cache by this prefix
-          restore-prefixes-first-match: nix-${{ runner.os }}-
-          # collect garbage until Nix store size (in bytes) is at most this number
-          # before trying to save a new cache
-          # 1G = 1073741824, 2G = 2147483648
-          gc-max-store-size-linux: 2147483648
-          # do purge caches
-          purge: true
-          # purge all versions of the cache
-          purge-prefixes: nix-${{ runner.os }}-
-          # created more than this number of seconds ago
-          # relative to the start of the `Post Restore and save Nix store` phase
-          purge-created: 0
-          # except any version with the key that is the same as the `primary-key`
-          purge-primary-key: never
+          purpose: nix-hashes
 
       # The helper invalidates every pinned hash before building, so a stale
       # fixed-output path restored from the cache cannot hide a change.
@@ -106,7 +92,7 @@ jobs:
       # human pull request it is what the author has to apply.
       - name: Upload the patch
         if: steps.diff.outputs.changed == 'true'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nix-hashes-patch
           path: ${{ env.PATCH_NAME }}
@@ -146,15 +132,12 @@ jobs:
   commit:
     name: Commit updated hashes
     needs: compute
-    # Repairing automatically means pushing into the pull request's branch, so
-    # it stays limited to Dependabot's own pull requests from branches in this
-    # repository, where nobody else can steer that branch. The actor check also
-    # keeps the updater from running on the commit it pushes itself: that push
-    # uses a token of its own, so the resulting synchronize event no longer has
-    # Dependabot as its actor.
+    # Pushes the hash fix into Dependabot's own pull requests only. Trust rests
+    # on the pull request's author and head repository, which later pushes to
+    # the branch cannot change. Who triggered the run is checked in the first
+    # step, because that decides whether the push token is available.
     if: >-
       needs.compute.outputs.changed == 'true' &&
-      github.actor == 'dependabot[bot]' &&
       github.event.pull_request.user.login == 'dependabot[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository
 
@@ -166,6 +149,20 @@ jobs:
       contents: read
 
     steps:
+      # The push token GH_TOKEN_FOR_UPDATES is a Dependabot secret, which GitHub
+      # passes only to runs that Dependabot triggered. Any other run, such as
+      # one from a maintainer's push to this branch, stops here with a clear
+      # message and never pushes. The check is a step because zizmor flags
+      # `github.actor == '...[bot]'` in conditions, but not `!=`.
+      - name: Require a run triggered by Dependabot
+        if: github.actor != 'dependabot[bot]'
+        shell: bash
+        env:
+          ACTOR: ${{ github.actor }}
+        run: |
+          echo "::error::this run was triggered by $ACTOR, not by Dependabot, so the Dependabot secret holding the push token is not available. Apply the nix-hashes-patch artifact of this run by hand, or let Dependabot update its pull request." >&2
+          exit 1
+
       - name: Checkout the Dependabot commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -173,7 +170,7 @@ jobs:
           persist-credentials: false
 
       - name: Download the patch
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: nix-hashes-patch
 
@@ -276,6 +273,7 @@ jobs:
           # The single quotes are load-bearing: git expands ${PUSH_TOKEN} from
           # the environment only inside the helper subprocess, so the token
           # never appears on a command line or on disk.
+          # shellcheck disable=SC2016
           git \
             -c credential.helper='!f() { echo "username=x-access-token"; echo "password=${PUSH_TOKEN}"; }; f' \
             push \
