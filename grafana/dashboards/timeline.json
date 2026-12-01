@@ -255,7 +255,7 @@
               },
               {
                 "id": "displayName",
-                "value": "电量变化"
+                "value": "能量变化 (kWh)"
               }
             ]
           },

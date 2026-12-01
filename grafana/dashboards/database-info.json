@@ -926,7 +926,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "TeslaMate"
       },
-      "description": "这些统计信息可以帮助您评估索引的效率。\n\n如果您的数据库经历了大量更新或删除操作，例如从其他来源导入数据、删除借用车辆记录或其他类似情况，可能会出现索引膨胀，从而影响性能。在这种情况下，重建索引可能会有所帮助。\n\n查看<a href='https://docs.teslamate.org/docs/maintenance/manually_fixing_data#reindex-database' target='_blank'>重建数据库索引</a>",
+      "description": "这些统计信息可以帮助你评估索引的效率。\n\n如果你的数据库经历了大量更新或删除操作，例如从其他来源导入数据、删除借用车辆记录或其他类似情况，可能会出现索引膨胀，从而影响性能。在这种情况下，重建索引可能会有所帮助。\n\n查看<a href='https://docs.teslamate.org/docs/maintenance/manually_fixing_data#reindex-database' target='_blank'>重建数据库索引</a>",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1199,7 +1199,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "TeslaMate"
       },
-      "description": "<b>Shared Buffers:</b> This metric shows the amount of memory PostgreSQL uses to store frequently accessed data, like tables and indexes, to make queries faster by avoiding slow disk reads.\n\n<b>Recommended value:</b> Use about 25% of your system's total RAM (e.g., 1GB for a system with 4GB RAM). Start with a modest value and adjust based on your app's needs. Setting it too high can waste memory.\n\n<b>To change in a Postgres Docker Compose file:</b> In your docker-compose.yml, add or update the command field under the Postgres service to include the shared_buffers setting. For example:\n\n<pre>\nservices:\n  database:\n    image: postgres:19-trixie\n    command: postgres -c shared_buffers=1GB\n    ...\n</pre>\n\nAfter updating the file, run <code>docker compose down</code> and <code>docker compose up -d</code> to restart the container and apply the change.\n\nFor more details: <a href='https://www.postgresql.org/docs/19/runtime-config-resource.html#GUC-SHARED-BUFFERS' target='_blank'>PostgreSQL: Documentation: 19: 19.4. Resource Consumption</a>",
+      "description": "<b>共享缓冲区：</b>该指标表示 PostgreSQL 用于缓存频繁访问的数据（如表和索引）的内存大小，避免慢速磁盘读取，从而加快查询。\n\n<b>建议值：</b>约为系统内存的 25%（例如 4 GB 内存的系统可设为 1 GB）。从较小的值开始，再根据实际使用情况调整；设置过大会浪费内存。\n\n<b>在 Postgres 的 Docker Compose 文件中修改：</b>在 docker-compose.yml 的 Postgres 服务的 command 字段中加入 shared_buffers 设置，例如：\n\n<pre>\nservices:\n  database:\n    image: postgres:19-trixie\n    command: postgres -c shared_buffers=1GB\n    ...\n</pre>\n\n修改后执行 <code>docker compose down</code> 与 <code>docker compose up -d</code> 重启容器以生效。\n\n更多说明：<a href='https://www.postgresql.org/docs/19/runtime-config-resource.html#GUC-SHARED-BUFFERS' target='_blank'>PostgreSQL 文档：19.4. 资源消耗</a>",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1274,7 +1274,7 @@
           }
         }
       ],
-      "title": "Shared Buffers",
+      "title": "共享缓冲区",
       "type": "stat"
     },
     {
@@ -1703,7 +1703,7 @@
           }
         }
       ],
-      "title": "前 20 个语句 (按执行语句的平均时间)",
+      "title": "前 20 条语句 (按平均执行时间)",
       "type": "table"
     },
     {
@@ -1859,7 +1859,7 @@
           }
         }
       ],
-      "title": "前 20 个语句 (按执行语句的总时间)",
+      "title": "前 20 条语句 (按总执行时间)",
       "type": "table"
     }
   ],

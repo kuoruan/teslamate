@@ -10,7 +10,7 @@
 msgid ""
 msgstr ""
 
-#: lib/teslamate_web/components/map_components.ex:108
+#: lib/teslamate_web/components/map_components.ex:107
 #, elixir-autogen, elixir-format
 msgid "Base map"
 msgstr ""
@@ -85,7 +85,7 @@ msgstr ""
 msgid "Home"
 msgstr ""
 
-#: lib/teslamate_web/live/car_live/index.html.heex:22
+#: lib/teslamate_web/live/car_live/index.html.heex:24
 #: lib/teslamate_web/live/settings_live/index.ex:24
 #: lib/teslamate_web/live/settings_live/index.html.heex:4
 #: lib/teslamate_web/templates/layout/root.html.heex:124
@@ -1020,7 +1020,7 @@ msgstr ""
 msgid "Move up"
 msgstr ""
 
-#: lib/teslamate_web/live/car_live/index.html.heex:19
+#: lib/teslamate_web/live/car_live/index.html.heex:21
 #, elixir-autogen, elixir-format
 msgid "Data collection is disabled for the known vehicles, or they are no longer in your Tesla account."
 msgstr ""
@@ -1040,17 +1040,17 @@ msgstr ""
 msgid "No new vehicle was found in your Tesla account."
 msgstr ""
 
-#: lib/teslamate_web/live/car_live/index.html.heex:12
+#: lib/teslamate_web/live/car_live/index.html.heex:14
 #, elixir-autogen, elixir-format
 msgid "No vehicle is logged"
 msgstr ""
 
-#: lib/teslamate_web/live/car_live/index.html.heex:28
+#: lib/teslamate_web/live/car_live/index.html.heex:30
 #, elixir-autogen, elixir-format
 msgid "No vehicle was found when TeslaMate started. Once your vehicle shows up in the Tesla app, reload the vehicle list."
 msgstr ""
 
-#: lib/teslamate_web/live/car_live/index.html.heex:41
+#: lib/teslamate_web/live/car_live/index.html.heex:43
 #: lib/teslamate_web/live/settings_live/index.html.heex:257
 #, elixir-autogen, elixir-format
 msgid "Reload vehicles"

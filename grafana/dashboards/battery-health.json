@@ -394,7 +394,7 @@
       "links": [
         {
           "targetBlank": true,
-          "title": "驾驶统计",
+          "title": "行驶统计",
           "url": "/d/_7WkNSyWk/drive-stats"
         }
       ],
@@ -530,7 +530,7 @@
           }
         }
       ],
-      "title": "驾驶统计",
+      "title": "行驶统计",
       "type": "stat"
     },
     {
@@ -666,7 +666,7 @@
           }
         }
       ],
-      "title": "交流/直流 - 用电量",
+      "title": "交流/直流用电量",
       "type": "piechart"
     },
     {
@@ -674,7 +674,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "TeslaMate"
       },
-      "description": "此仪表板旨在根据 TeslaMate 中记录的数据来查看电池健康状况。因此，你的新车记录的数据越多，其分析结果就越准确。\n\n**电池衰减** 只是一个估算值，用于参考，是根据汽车的额定效率，在每次添加了足够电量的充电会话中，对 **可用电池电量** 进行测量的。",
+      "description": "此仪表板旨在根据 TeslaMate 中记录的数据来查看电池健康状况。因此，你的新车记录的数据越多，其分析结果就越准确。\n\n**电池衰减** 只是一个估算值，用于参考，是根据汽车的额定效率，在每次添加了足够电量的充电会话中，对 **可用电池电量** 进行测量的（以避免样本中的脏数据）。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1275,7 +1275,7 @@
           }
         }
       ],
-      "title": "当前电量",
+      "title": "当前电量 (%)",
       "transformations": [
         {
           "id": "configFromData",
@@ -1525,7 +1525,7 @@
           }
         }
       ],
-      "title": "当前电量",
+      "title": "当前存储电量 (kWh)",
       "type": "bargauge"
     },
     {
@@ -1638,6 +1638,22 @@
               {
                 "id": "decimals",
                 "value": 1
+              },
+              {
+                "id": "displayName",
+                "value": "可用电量占比 (新车)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Date"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "日期"
               }
             ]
           }

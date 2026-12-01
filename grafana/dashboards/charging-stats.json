@@ -776,7 +776,7 @@
           "color": "rgba(255,0,255,0.7)"
         },
         "filterValues": {
-          "le": 1e-9
+          "le": 1e-09
         },
         "legend": {
           "placement": "bottom",
@@ -1197,7 +1197,7 @@
           }
         }
       ],
-      "title": "交流/直流 - 用电量",
+      "title": "交流/直流用电量",
       "type": "piechart"
     },
     {
@@ -1522,7 +1522,7 @@
           }
         }
       ],
-      "title": "交流/直流 - 时长",
+      "title": "交流/直流时长",
       "type": "piechart"
     },
     {
@@ -1774,7 +1774,7 @@
           }
         }
       ],
-      "title": "充电曲线 - 直流",
+      "title": "直流充电曲线",
       "type": "xychart"
     },
     {
@@ -2482,7 +2482,7 @@
         },
         "definition": "-- The \"Include All option\" built into Grafana is not initializing correctly if no value is returned by the SQL query anymore\r\n-- If no GeoFence exists, create a Placeholder Geofence entry until fixed (https://github.com/grafana/grafana/issues/119793)\r\n\r\nwith geofences_incl_placeholder as (\r\n\r\n  select 'Giga Texas (Placeholder)' as __text, 0 as __value where ((select count(*) from geofences) = 0)\r\n\r\n  union all\r\n\r\n  SELECT name AS __text, id AS __value from geofences\r\n\r\n)\r\n\r\nSELECT __text, __value from geofences_incl_placeholder order by __text asc",
         "includeAll": true,
-        "label": "Geofence",
+        "label": "收藏点",
         "multi": true,
         "name": "geofence",
         "options": [],

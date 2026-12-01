@@ -748,25 +748,6 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "updated_at"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "更新时间"
-              },
-              {
-                "id": "unit",
-                "value": "time: YYYY-MM-DD HH:mm:ss"
-              },
-              {
-                "id": "custom.align"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
               "options": "name"
             },
             "properties": [
@@ -999,25 +980,6 @@
           "unit": "short"
         },
         "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Time"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "时间"
-              },
-              {
-                "id": "unit",
-                "value": "time: YYYY-MM-DD HH:mm:ss"
-              },
-              {
-                "id": "custom.align"
-              }
-            ]
-          },
           {
             "matcher": {
               "id": "byName",

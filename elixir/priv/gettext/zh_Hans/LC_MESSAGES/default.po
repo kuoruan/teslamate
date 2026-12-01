@@ -10,7 +10,7 @@
 msgid ""
 msgstr "Language: zh_Hans\n"
 
-#: lib/teslamate_web/components/map_components.ex:108
+#: lib/teslamate_web/components/map_components.ex:107
 #, elixir-autogen, elixir-format
 msgid "Base map"
 msgstr "底图"
@@ -85,7 +85,7 @@ msgstr "哨兵模式"
 msgid "Home"
 msgstr "主页"
 
-#: lib/teslamate_web/live/car_live/index.html.heex:22
+#: lib/teslamate_web/live/car_live/index.html.heex:24
 #: lib/teslamate_web/live/settings_live/index.ex:24
 #: lib/teslamate_web/live/settings_live/index.html.heex:4
 #: lib/teslamate_web/templates/layout/root.html.heex:124
@@ -1020,7 +1020,7 @@ msgstr "下移"
 msgid "Move up"
 msgstr "上移"
 
-#: lib/teslamate_web/live/car_live/index.html.heex:19
+#: lib/teslamate_web/live/car_live/index.html.heex:21
 #, elixir-autogen, elixir-format
 msgid "Data collection is disabled for the known vehicles, or they are no longer in your Tesla account."
 msgstr "已知车辆的数据收集已停用，或这些车辆已不在您的 Tesla 账户中。"
@@ -1040,17 +1040,17 @@ msgstr "从 Tesla API 读取车辆失败：%{reason}"
 msgid "No new vehicle was found in your Tesla account."
 msgstr "您的 Tesla 账户中没有找到新车辆。"
 
-#: lib/teslamate_web/live/car_live/index.html.heex:12
+#: lib/teslamate_web/live/car_live/index.html.heex:14
 #, elixir-autogen, elixir-format
 msgid "No vehicle is logged"
 msgstr "当前没有记录任何车辆"
 
-#: lib/teslamate_web/live/car_live/index.html.heex:28
+#: lib/teslamate_web/live/car_live/index.html.heex:30
 #, elixir-autogen, elixir-format
 msgid "No vehicle was found when TeslaMate started. Once your vehicle shows up in the Tesla app, reload the vehicle list."
 msgstr "TeslaMate 启动时没有找到车辆。等车辆出现在 Tesla App 后，请重新加载车辆列表。"
 
-#: lib/teslamate_web/live/car_live/index.html.heex:41
+#: lib/teslamate_web/live/car_live/index.html.heex:43
 #: lib/teslamate_web/live/settings_live/index.html.heex:257
 #, elixir-autogen, elixir-format
 msgid "Reload vehicles"

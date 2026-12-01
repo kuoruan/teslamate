@@ -1022,6 +1022,18 @@
                 "value": "耗时"
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Speed"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "速度"
+              }
+            ]
           }
         ]
       },
@@ -1090,7 +1102,7 @@
           }
         }
       ],
-      "title": "速度分布图 ($speed_unit)",
+      "title": "速度直方图 ($speed_unit)",
       "transformations": [
         {
           "id": "filterFieldsByName",

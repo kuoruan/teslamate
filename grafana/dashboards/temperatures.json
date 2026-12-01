@@ -34,7 +34,7 @@
       "tags": [
         "tesla"
       ],
-      "title": "Dashboards",
+      "title": "仪表板",
       "type": "dashboards"
     }
   ],
@@ -49,7 +49,7 @@
       },
       "id": 100,
       "panels": [],
-      "title": "Overview",
+      "title": "概览",
       "type": "row"
     },
     {
@@ -57,7 +57,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "TeslaMate"
       },
-      "description": "The average is calculated from 15-minute buckets. Coverage shows the proportion of the selected period with logged temperature data; the average only describes periods when the car was logging.",
+      "description": "平均值按 15 分钟分桶计算。覆盖率表示所选时段内有温度记录的比例；平均值只反映车辆有记录的时间段。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -86,6 +86,46 @@
               {
                 "id": "unit",
                 "value": "percent"
+              },
+              {
+                "id": "displayName",
+                "value": "车外覆盖率 [%]"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Min Outside/"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "车外最低 [°$temp_unit]"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Avg Outside/"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "车外平均 [°$temp_unit]"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Max Outside/"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "车外最高 [°$temp_unit]"
               }
             ]
           }
@@ -146,7 +186,7 @@
           }
         }
       ],
-      "title": "Outside (range)",
+      "title": "车外温度 (区间)",
       "type": "stat"
     },
     {
@@ -154,7 +194,7 @@
         "type": "datasource",
         "uid": "-- Dashboard --"
       },
-      "description": "The average is calculated from 15-minute buckets. Coverage shows the proportion of the selected period with logged temperature data; the average only describes periods when the car was logging.",
+      "description": "平均值按 15 分钟分桶计算。覆盖率表示所选时段内有温度记录的比例；平均值只反映车辆有记录的时间段。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -183,6 +223,46 @@
               {
                 "id": "unit",
                 "value": "percent"
+              },
+              {
+                "id": "displayName",
+                "value": "车内覆盖率 [%]"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Min Inside/"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "车内最低 [°$temp_unit]"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Avg Inside/"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "车内平均 [°$temp_unit]"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Max Inside/"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "车内最高 [°$temp_unit]"
               }
             ]
           }
@@ -223,7 +303,7 @@
           "refId": "A"
         }
       ],
-      "title": "Inside (range)",
+      "title": "车内温度 (区间)",
       "type": "stat"
     },
     {
@@ -236,7 +316,7 @@
       },
       "id": 101,
       "panels": [],
-      "title": "Temperature History",
+      "title": "温度历史",
       "type": "row"
     },
     {
@@ -309,6 +389,10 @@
                   "fixedColor": "orange",
                   "mode": "fixed"
                 }
+              },
+              {
+                "id": "displayName",
+                "value": "车内 [°$temp_unit]"
               }
             ]
           },
@@ -324,6 +408,10 @@
                   "fixedColor": "blue",
                   "mode": "fixed"
                 }
+              },
+              {
+                "id": "displayName",
+                "value": "车外 [°$temp_unit]"
               }
             ]
           },
@@ -369,6 +457,10 @@
                   "fixedColor": "purple",
                   "mode": "fixed"
                 }
+              },
+              {
+                "id": "displayName",
+                "value": "设定温度（上报）[°$temp_unit]"
               }
             ]
           }
@@ -413,7 +505,7 @@
           "refId": "A"
         }
       ],
-      "title": "Inside & Outside Temperature",
+      "title": "车内与车外温度",
       "type": "timeseries"
     },
     {
@@ -480,7 +572,20 @@
           },
           "unit": "degree"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/^Outside/"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "车外（充电）[°$temp_unit]"
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 9,
@@ -520,7 +625,7 @@
           "refId": "A"
         }
       ],
-      "title": "Outside Temperature During Charging",
+      "title": "充电期间车外温度",
       "type": "timeseries"
     },
     {
@@ -533,7 +638,7 @@
       },
       "id": 102,
       "panels": [],
-      "title": "Daily Ambient Envelope",
+      "title": "每日环境温度区间",
       "type": "row"
     },
     {
@@ -541,7 +646,7 @@
         "type": "grafana-postgresql-datasource",
         "uid": "TeslaMate"
       },
-      "description": "For each day the thin line runs from the lowest to the highest temperature recorded, while the thicker bar shows the 15th–85th percentile range (the temperatures between which 70% of the day’s readings fell). Days with no readings are left blank.\n\nNote: On days with only partial coverage (for example just a few hours of data), the shown range only reflects the periods that were actually measured and may not represent the full day. The red line shows the data coverage for each day.",
+      "description": "每天细线从当日最低温延伸到最高温，较粗的柱体表示 P15～P85 区间（当天 70% 读数落在这个温度范围内）。没有读数的日期留空。\n\n注意：对于只有部分覆盖的日期（例如仅几小时数据），所示区间只反映实际测量的时段，可能不代表全天。红线表示每天的数据覆盖率。",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -631,6 +736,58 @@
               {
                 "id": "custom.lineWidth",
                 "value": 1
+              },
+              {
+                "id": "displayName",
+                "value": "覆盖率"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Max Temp"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "最高温 [°$temp_unit]"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Min Temp"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "最低温 [°$temp_unit]"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "15th Percentile"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "P15 [°$temp_unit]"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "85th Percentile"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "P85 [°$temp_unit]"
               }
             ]
           }
@@ -685,7 +842,7 @@
           "refId": "A"
         }
       ],
-      "title": "Daily Outside Temperature (min/max, p15–p85)",
+      "title": "每日车外温度 (最小/最大，P15～P85)",
       "type": "candlestick"
     }
   ],
@@ -705,7 +862,7 @@
         },
         "definition": "SELECT\n    id as __value,\n    CASE WHEN COUNT(id) OVER (PARTITION BY name) > 1 AND name IS NOT NULL THEN CONCAT(name, ' - ', RIGHT(vin, 6)) ELSE COALESCE(name, CONCAT('VIN ', vin)) end as __text \nFROM cars\nORDER BY display_priority ASC, name ASC, vin ASC;",
         "includeAll": false,
-        "label": "Car",
+        "label": "车辆",
         "name": "car_id",
         "options": [],
         "query": "SELECT\n    id as __value,\n    CASE WHEN COUNT(id) OVER (PARTITION BY name) > 1 AND name IS NOT NULL THEN CONCAT(name, ' - ', RIGHT(vin, 6)) ELSE COALESCE(name, CONCAT('VIN ', vin)) end as __text \nFROM cars\nORDER BY display_priority ASC, name ASC, vin ASC;",
@@ -723,7 +880,7 @@
         "definition": "select unit_of_temperature from settings limit 1;",
         "hide": 2,
         "includeAll": false,
-        "label": "temperature unit",
+        "label": "温度单位",
         "name": "temp_unit",
         "options": [],
         "query": "select unit_of_temperature from settings limit 1;",
@@ -747,7 +904,8 @@
         "refresh": 1,
         "regex": "",
         "regexApplyTo": "value",
-        "type": "query"
+        "type": "query",
+        "label": null
       }
     ]
   },
@@ -757,7 +915,7 @@
   },
   "timepicker": {},
   "timezone": "browser",
-  "title": "Temperatures",
+  "title": "温度",
   "weekStart": "",
   "version": 2,
   "uid": "teslamate-temperatures"

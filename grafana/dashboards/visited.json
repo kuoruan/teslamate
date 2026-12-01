@@ -398,7 +398,32 @@
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Countries"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "国家数"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cities"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "城市数"
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 3,
@@ -605,38 +630,6 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "visit (min)"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "首次到访"
-              },
-              {
-                "id": "unit",
-                "value": "time:YYYY-MM-DD"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "visit (max)"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "最近到访"
-              },
-              {
-                "id": "unit",
-                "value": "time:YYYY-MM-DD"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
               "options": "City"
             },
             "properties": [
@@ -648,13 +641,65 @@
                     "url": "/d/${__dashboard.uid}/visited?${__url_time_range}&var-car_id=All&var-selected_car_id=${car_id}&var-country_code=${__data.fields.country_code:percentencode}&var-city=${__data.fields.City:percentencode}&var-region=${__data.fields.Region:percentencode}"
                   }
                 ]
+              },
+              {
+                "id": "displayName",
+                "value": "城市"
               }
             ]
           },
           {
             "matcher": {
               "id": "byName",
-              "options": "local_day (distinctCount)"
+              "options": "Region"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "省/州"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Country"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "国家"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "First visit"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "首次到访"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last visit"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "最近到访"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Days"
             },
             "properties": [
               {
@@ -897,7 +942,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "天数"
+                "value": "到访天数"
               }
             ]
           },
@@ -997,7 +1042,7 @@
         "type": "datasource",
         "uid": "-- Dashboard --"
       },
-      "description": "点击城市可列出您到访该城市的每一天。",
+      "description": "点击城市可列出你到访该城市的每一天。",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -1071,6 +1116,10 @@
                     "url": "/d/${__dashboard.uid}/visited?${__url_time_range}&var-car_id=All&var-selected_car_id=${car_id}&var-country_code=${__data.fields.country_code:percentencode}&var-city=${__data.fields.City:percentencode}&var-region=${__data.fields.Region:percentencode}"
                   }
                 ]
+              },
+              {
+                "id": "displayName",
+                "value": "城市"
               }
             ]
           },
@@ -1082,7 +1131,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "天数"
+                "value": "到访天数"
               }
             ]
           },
@@ -1107,6 +1156,18 @@
               {
                 "id": "displayName",
                 "value": "国家"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Region"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "省/州"
               }
             ]
           }
@@ -1231,6 +1292,10 @@
                     "url": "/d/Y8upc6ZRk/drives?from=${__data.fields.day_from}&to=${__data.fields.day_to}&var-car_id=${selected_car_id}"
                   }
                 ]
+              },
+              {
+                "id": "displayName",
+                "value": "日期"
               }
             ]
           },
@@ -1247,6 +1312,10 @@
               {
                 "id": "custom.width",
                 "value": 110
+              },
+              {
+                "id": "displayName",
+                "value": "首次到访"
               }
             ]
           },
@@ -1263,6 +1332,10 @@
               {
                 "id": "custom.width",
                 "value": 110
+              },
+              {
+                "id": "displayName",
+                "value": "最近到访"
               }
             ]
           },
@@ -1275,6 +1348,10 @@
               {
                 "id": "custom.width",
                 "value": 80
+              },
+              {
+                "id": "displayName",
+                "value": "行程数"
               }
             ]
           },
@@ -1287,6 +1364,10 @@
               {
                 "id": "custom.width",
                 "value": 80
+              },
+              {
+                "id": "displayName",
+                "value": "充电次数"
               }
             ]
           },
@@ -1299,6 +1380,10 @@
               {
                 "id": "custom.hideFrom.viz",
                 "value": true
+              },
+              {
+                "id": "displayName",
+                "value": "起始日"
               }
             ]
           },
@@ -1311,6 +1396,22 @@
               {
                 "id": "custom.hideFrom.viz",
                 "value": true
+              },
+              {
+                "id": "displayName",
+                "value": "结束日"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Places"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "地点"
               }
             ]
           }
