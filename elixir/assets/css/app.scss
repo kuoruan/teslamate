@@ -207,6 +207,24 @@ nav.navbar {
       }
     }
 
+    @media (hover: hover) and (pointer: fine) {
+      [data-basemap-control] {
+        .leaflet-control-layers {
+          opacity: 0;
+          pointer-events: none;
+        }
+
+        &:hover,
+        &:focus-within,
+        &.is-map-fullscreen {
+          .leaflet-control-layers {
+            opacity: 1;
+            pointer-events: auto;
+          }
+        }
+      }
+    }
+
     .is-map-fullscreen {
       position: fixed !important;
       inset: 0;
