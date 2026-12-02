@@ -5,8 +5,10 @@ defmodule TeslaMate.Maps.Basemaps do
   via `/tile/:zoom/:x/:y?source=`): one new entry here covers both.
 
   `coord` selects the projection (`"wgs"` or `"gcj"`). The Grafana
-  dashboards keep their own copy of this catalog (map_catalog in
-  trip/visited/charging-stats.json): keep them in sync.
+  dashboards keep their own copy of this catalog (`map_catalog` in
+  trip/visited/charging-stats.json): keep them in sync, and
+  interpolate it as `${map_catalog}` with hand-written quotes.
+  Values here must not contain single quotes.
   """
 
   @basemaps [
