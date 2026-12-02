@@ -123,7 +123,7 @@ export const ConfirmGeoFenceDeletion = {
   },
 };
 
-import { basemapFor } from "./basemap";
+import { basemapFor, addBasemapControl } from "./basemap";
 import {
   Map as M,
   TileLayer,
@@ -224,6 +224,10 @@ function createMap(opts) {
 
   map.addLayer(osm);
 
+  if (opts.enableBasemapControl) {
+    addBasemapControl(map, opts.tileLayer, layer, osm);
+  }
+
   return map;
 }
 
@@ -240,6 +244,7 @@ export const SimpleMap = {
     const map = createMap({
       elId: this.el.dataset.id,
       tileLayer: JSON.parse(this.el.dataset.tileLayer),
+      enableBasemapControl: this.el.hasAttribute("data-basemap-control"),
       zoomControl: !!this.el.dataset.zoom,
       boxZoom: false,
       doubleClickZoom: false,
@@ -509,8 +514,6 @@ export const NumericInput = {
     };
   },
 };
-
-export { BaseMapSelect } from "./basemap";
 
 export const ThemeSelector = {
   mounted() {

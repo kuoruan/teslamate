@@ -860,7 +860,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT\n  date_trunc('minute', timezone('UTC', date), '$__timezone') AS time,\n  lat_for_map('$map_url', avg(latitude), avg(longitude)) AS latitude,\n  lng_for_map('$map_url', avg(latitude), avg(longitude)) AS longitude\nFROM positions\nWHERE car_id = $car_id AND $__timeFilter(date) AND ideal_battery_range_km IS NOT NULL\nGROUP BY 1\nORDER BY 1",
+          "rawSql": "SELECT\n  date_trunc('minute', timezone('UTC', date), '$__timezone') AS time,\n  lat_for_map(${map_coord:sqlstring}, avg(latitude), avg(longitude)) AS latitude,\n  lng_for_map(${map_coord:sqlstring}, avg(latitude), avg(longitude)) AS longitude\nFROM positions\nWHERE car_id = $car_id AND $__timeFilter(date) AND ideal_battery_range_km IS NOT NULL\nGROUP BY 1\nORDER BY 1",
           "refId": "Positions"
         },
         {
@@ -871,7 +871,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH visits AS (\n  SELECT v.address_id, v.ts\n  FROM drives d\n  CROSS JOIN LATERAL (VALUES (d.start_address_id, d.start_date),\n                             (d.end_address_id,   d.end_date)) AS v(address_id, ts)\n  WHERE d.car_id = $car_id AND $__timeFilter(d.start_date) AND d.end_date IS NOT NULL\n  UNION ALL\n  SELECT cp.address_id, cp.start_date\n  FROM charging_processes cp\n  WHERE cp.car_id = $car_id AND $__timeFilter(cp.start_date)\n), places AS (\n  SELECT a.country AS country_name,\n         COALESCE(a.city, a.neighbourhood) AS \"City\",\n         COALESCE(NULLIF(a.state_district, ''), NULLIF(a.state, ''), '') AS \"Region\",\n         COALESCE(NULLIF(lower(a.raw #>> '{address,country_code}'), ''), 'name:' || lower(a.country)) AS country_code,\n         a.latitude,\n         a.longitude,\n         v.ts AS visit,\n         (timezone('UTC', v.ts) AT TIME ZONE '$__timezone')::date AS local_day\n  FROM visits v\n  JOIN addresses a ON a.id = v.address_id\n  WHERE a.country IS NOT NULL AND COALESCE(a.city, a.neighbourhood) IS NOT NULL\n), normalized_places AS (\n  SELECT country_code,\n         min(country_name) OVER (PARTITION BY country_code) AS \"Country\",\n         \"City\",\n         \"Region\",\n         latitude,\n         longitude,\n         visit,\n         local_day\n  FROM places\n)\nSELECT country_code,\n       \"Country\",\n       \"City\",\n       \"Region\",\n       min(visit) AS \"First visit\",\n       max(visit) AS \"Last visit\",\n       count(DISTINCT local_day) AS \"Days\",\n       lat_for_map('$map_url', avg(latitude), avg(longitude))::float AS latitude,\n       lng_for_map('$map_url', avg(latitude), avg(longitude))::float AS longitude\nFROM normalized_places\nGROUP BY country_code, \"Country\", \"City\", \"Region\"",
+          "rawSql": "WITH visits AS (\n  SELECT v.address_id, v.ts\n  FROM drives d\n  CROSS JOIN LATERAL (VALUES (d.start_address_id, d.start_date),\n                             (d.end_address_id,   d.end_date)) AS v(address_id, ts)\n  WHERE d.car_id = $car_id AND $__timeFilter(d.start_date) AND d.end_date IS NOT NULL\n  UNION ALL\n  SELECT cp.address_id, cp.start_date\n  FROM charging_processes cp\n  WHERE cp.car_id = $car_id AND $__timeFilter(cp.start_date)\n), places AS (\n  SELECT a.country AS country_name,\n         COALESCE(a.city, a.neighbourhood) AS \"City\",\n         COALESCE(NULLIF(a.state_district, ''), NULLIF(a.state, ''), '') AS \"Region\",\n         COALESCE(NULLIF(lower(a.raw #>> '{address,country_code}'), ''), 'name:' || lower(a.country)) AS country_code,\n         a.latitude,\n         a.longitude,\n         v.ts AS visit,\n         (timezone('UTC', v.ts) AT TIME ZONE '$__timezone')::date AS local_day\n  FROM visits v\n  JOIN addresses a ON a.id = v.address_id\n  WHERE a.country IS NOT NULL AND COALESCE(a.city, a.neighbourhood) IS NOT NULL\n), normalized_places AS (\n  SELECT country_code,\n         min(country_name) OVER (PARTITION BY country_code) AS \"Country\",\n         \"City\",\n         \"Region\",\n         latitude,\n         longitude,\n         visit,\n         local_day\n  FROM places\n)\nSELECT country_code,\n       \"Country\",\n       \"City\",\n       \"Region\",\n       min(visit) AS \"First visit\",\n       max(visit) AS \"Last visit\",\n       count(DISTINCT local_day) AS \"Days\",\n       lat_for_map(${map_coord:sqlstring}, avg(latitude), avg(longitude))::float AS latitude,\n       lng_for_map(${map_coord:sqlstring}, avg(latitude), avg(longitude))::float AS longitude\nFROM normalized_places\nGROUP BY country_code, \"Country\", \"City\", \"Region\"",
           "refId": "Cities"
         }
       ],
@@ -1474,37 +1474,48 @@
   "templating": {
     "list": [
       {
+        "name": "map_catalog",
+        "type": "constant",
+        "label": null,
+        "hide": 2,
+        "query": "[{\"key\": \"osm\", \"label\": \"OpenStreetMap\", \"url\": \"https://tile.openstreetmap.org/{z}/{x}/{y}.png\", \"coord\": \"wgs\"}, {\"key\": \"amap\", \"label\": \"高德地图\", \"url\": \"https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}\", \"coord\": \"gcj\"}, {\"key\": \"amap_satellite\", \"label\": \"高德卫星\", \"url\": \"https://webst01.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}\", \"coord\": \"gcj\"}, {\"key\": \"google\", \"label\": \"Google 地图\", \"url\": \"https://mt0.google.com/vt/lyrs=m&x={x}&y={y}&z={z}\", \"coord\": \"gcj\"}, {\"key\": \"google_satellite\", \"label\": \"Google 卫星\", \"url\": \"https://mt0.google.com/vt/lyrs=s&x={x}&y={y}&z={z}\", \"coord\": \"wgs\"}]",
+        "current": {
+          "selected": true,
+          "text": "[{\"key\": \"osm\", \"label\": \"OpenStreetMap\", \"url\": \"https://tile.openstreetmap.org/{z}/{x}/{y}.png\", \"coord\": \"wgs\"}, {\"key\": \"amap\", \"label\": \"高德地图\", \"url\": \"https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}\", \"coord\": \"gcj\"}, {\"key\": \"amap_satellite\", \"label\": \"高德卫星\", \"url\": \"https://webst01.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}\", \"coord\": \"gcj\"}, {\"key\": \"google\", \"label\": \"Google 地图\", \"url\": \"https://mt0.google.com/vt/lyrs=m&x={x}&y={y}&z={z}\", \"coord\": \"gcj\"}, {\"key\": \"google_satellite\", \"label\": \"Google 卫星\", \"url\": \"https://mt0.google.com/vt/lyrs=s&x={x}&y={y}&z={z}\", \"coord\": \"wgs\"}]",
+          "value": "[{\"key\": \"osm\", \"label\": \"OpenStreetMap\", \"url\": \"https://tile.openstreetmap.org/{z}/{x}/{y}.png\", \"coord\": \"wgs\"}, {\"key\": \"amap\", \"label\": \"高德地图\", \"url\": \"https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}\", \"coord\": \"gcj\"}, {\"key\": \"amap_satellite\", \"label\": \"高德卫星\", \"url\": \"https://webst01.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}\", \"coord\": \"gcj\"}, {\"key\": \"google\", \"label\": \"Google 地图\", \"url\": \"https://mt0.google.com/vt/lyrs=m&x={x}&y={y}&z={z}\", \"coord\": \"gcj\"}, {\"key\": \"google_satellite\", \"label\": \"Google 卫星\", \"url\": \"https://mt0.google.com/vt/lyrs=s&x={x}&y={y}&z={z}\", \"coord\": \"wgs\"}]"
+        }
+      },
+      {
+        "name": "map_url",
+        "type": "query",
+        "label": "地图源",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "TeslaMate"
+        },
+        "definition": "SELECT item.value->>'label' AS __text, item.value->>'url' AS __value FROM jsonb_array_elements(${map_catalog:sqlstring}::jsonb) WITH ORDINALITY AS item(value, ord) ORDER BY item.ord",
+        "query": "SELECT item.value->>'label' AS __text, item.value->>'url' AS __value FROM jsonb_array_elements(${map_catalog:sqlstring}::jsonb) WITH ORDINALITY AS item(value, ord) ORDER BY item.ord",
+        "refresh": 1,
+        "sort": 0,
         "current": {
           "selected": true,
           "text": "OpenStreetMap",
           "value": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        }
+      },
+      {
+        "name": "map_coord",
+        "type": "query",
+        "label": null,
+        "hide": 2,
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "TeslaMate"
         },
-        "label": "地图源",
-        "name": "map_url",
-        "options": [
-          {
-            "selected": true,
-            "text": "OpenStreetMap",
-            "value": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-          },
-          {
-            "selected": false,
-            "text": "高德地图",
-            "value": "https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=7&x={x}&y={y}&z={z}"
-          },
-          {
-            "selected": false,
-            "text": "高德卫星",
-            "value": "https://webst01.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}"
-          },
-          {
-            "selected": false,
-            "text": "Google 地图",
-            "value": "https://mt0.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"
-          }
-        ],
-        "query": "OpenStreetMap : https://tile.openstreetmap.org/{z}/{x}/{y}.png,高德地图 : https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=7&x={x}&y={y}&z={z},高德卫星 : https://webst01.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z},Google 地图 : https://mt0.google.com/vt/lyrs=m&x={x}&y={y}&z={z}",
-        "type": "custom"
+        "definition": "SELECT item.value->>'coord' AS __text, item.value->>'coord' AS __value FROM jsonb_array_elements(${map_catalog:sqlstring}::jsonb) AS item(value) WHERE item.value->>'url' = ${map_url:sqlstring} LIMIT 1",
+        "query": "SELECT item.value->>'coord' AS __text, item.value->>'coord' AS __value FROM jsonb_array_elements(${map_catalog:sqlstring}::jsonb) AS item(value) WHERE item.value->>'url' = ${map_url:sqlstring} LIMIT 1",
+        "refresh": 1,
+        "current": {}
       },
       {
         "current": {},

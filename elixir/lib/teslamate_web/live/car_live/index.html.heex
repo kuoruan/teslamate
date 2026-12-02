@@ -1,5 +1,3 @@
-<.base_map_select :if={@summaries != []} />
-
 <%= for summary <- @summaries do %>
   {live_render(@socket, TeslaMateWeb.CarLive.Summary,
     id: "car_#{summary.car.id}",

@@ -1,8 +1,8 @@
 defmodule TeslaMate.Repo.Migrations.AddMapCoordinateFunctions do
   use Ecto.Migration
 
-  # Coordinates are stored as WGS-84 and stay that way. The GCJ-02 basemap
-  # (Amap) needs shifted coordinates, so the dashboards select a display
+  # Coordinates are stored as WGS-84 and stay that way. GCJ-02 basemaps
+  # need shifted coordinates, so the dashboards select a display
   # coordinate with these functions.
   #
   # Algorithm: the widely used public GCJ-02 obfuscation (eviltransform),
@@ -92,34 +92,50 @@ defmodule TeslaMate.Repo.Migrations.AddMapCoordinateFunctions do
     PARALLEL SAFE;
     """)
 
-    # The wrappers take the selected basemap URL, so one dashboard variable
-    # drives both the tiles and the coordinate conversion.
+    # The wrappers take the basemap coordinate system ('wgs' or 'gcj'), so
+    # adding a new tile layer never requires changing these functions.
+    # Each dashboard keeps a basemap catalog mapping tile URL to coord and
+    # passes the selected coord (via the map_coord variable) here.
+    # Unknown values raise, so stale callers fail loudly instead of
+    # silently plotting shifted coordinates.
+    # NOTE: editing this file does not update instances that already ran
+    # an earlier revision (wrappers taking the tile URL). Those instances
+    # must, inside one transaction, DROP the two existing functions and
+    # re-run the two CREATE statements below unchanged.
     execute("""
-    CREATE FUNCTION lat_for_map(map_url text, wgs_lat double precision, wgs_lng double precision)
+    CREATE FUNCTION lat_for_map(coord text, wgs_lat double precision, wgs_lng double precision)
     RETURNS double precision
     AS $$
-      SELECT CASE
-        WHEN map_url ILIKE '%autonavi%'
-        THEN wgs84_to_gcj02_lat(wgs_lat, wgs_lng)
-        ELSE wgs_lat
-      END;
+    BEGIN
+      CASE coord
+        WHEN 'wgs' THEN RETURN wgs_lat;
+        WHEN 'gcj' THEN RETURN wgs84_to_gcj02_lat(wgs_lat, wgs_lng);
+        ELSE
+          RAISE EXCEPTION 'Unsupported map coordinate system: %', coord
+            USING ERRCODE = '22023';
+      END CASE;
+    END;
     $$
-    LANGUAGE SQL
+    LANGUAGE plpgsql
     IMMUTABLE
     PARALLEL SAFE;
     """)
 
     execute("""
-    CREATE FUNCTION lng_for_map(map_url text, wgs_lat double precision, wgs_lng double precision)
+    CREATE FUNCTION lng_for_map(coord text, wgs_lat double precision, wgs_lng double precision)
     RETURNS double precision
     AS $$
-      SELECT CASE
-        WHEN map_url ILIKE '%autonavi%'
-        THEN wgs84_to_gcj02_lng(wgs_lat, wgs_lng)
-        ELSE wgs_lng
-      END;
+    BEGIN
+      CASE coord
+        WHEN 'wgs' THEN RETURN wgs_lng;
+        WHEN 'gcj' THEN RETURN wgs84_to_gcj02_lng(wgs_lat, wgs_lng);
+        ELSE
+          RAISE EXCEPTION 'Unsupported map coordinate system: %', coord
+            USING ERRCODE = '22023';
+      END CASE;
+    END;
     $$
-    LANGUAGE SQL
+    LANGUAGE plpgsql
     IMMUTABLE
     PARALLEL SAFE;
     """)

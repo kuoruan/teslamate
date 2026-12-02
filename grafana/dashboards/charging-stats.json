@@ -1365,7 +1365,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "WITH charge_data AS (\nSELECT COALESCE(geofence.name, CONCAT_WS(', ', COALESCE(address.name, nullif(CONCAT_WS(' ', address.road, address.house_number), '')), COALESCE(address.city, address.neighbourhood))) AS loc_nm\n, lat_for_map('$map_url', AVG(position.latitude), AVG(position.longitude)) AS latitude\n, lng_for_map('$map_url', AVG(position.latitude), AVG(position.longitude)) AS longitude\n, sum(charge.charge_energy_added) AS chg_total\n, count(*) as charges\nFROM charging_processes charge\nLEFT JOIN addresses address ON charge.address_id = address.id\nLEFT JOIN positions position ON charge.position_id = position.id\nLEFT JOIN geofences geofence ON charge.geofence_id = geofence.id\nWHERE $__timeFilter(charge.end_date)\nAND charge.duration_min >= $min_duration\nAND charge.car_id = $car_id\nAND ('${geofence:pipe}' = '-1' OR charge.geofence_id in ($geofence))\nGROUP BY COALESCE(geofence.name, CONCAT_WS(', ', COALESCE(address.name, nullif(CONCAT_WS(' ', address.road, address.house_number), '')), COALESCE(address.city, address.neighbourhood)))\n) \nSELECT loc_nm\n\t,latitude\n\t,longitude\n\t,chg_total\n\t,chg_total * 1.0 / (SELECT sum(chg_total) FROM charge_data) * 100   AS pct\n\t,charges\nFROM charge_data",
+          "rawSql": "WITH charge_data AS (\nSELECT COALESCE(geofence.name, CONCAT_WS(', ', COALESCE(address.name, nullif(CONCAT_WS(' ', address.road, address.house_number), '')), COALESCE(address.city, address.neighbourhood))) AS loc_nm\n, lat_for_map(${map_coord:sqlstring}, AVG(position.latitude), AVG(position.longitude)) AS latitude\n, lng_for_map(${map_coord:sqlstring}, AVG(position.latitude), AVG(position.longitude)) AS longitude\n, sum(charge.charge_energy_added) AS chg_total\n, count(*) as charges\nFROM charging_processes charge\nLEFT JOIN addresses address ON charge.address_id = address.id\nLEFT JOIN positions position ON charge.position_id = position.id\nLEFT JOIN geofences geofence ON charge.geofence_id = geofence.id\nWHERE $__timeFilter(charge.end_date)\nAND charge.duration_min >= $min_duration\nAND charge.car_id = $car_id\nAND ('${geofence:pipe}' = '-1' OR charge.geofence_id in ($geofence))\nGROUP BY COALESCE(geofence.name, CONCAT_WS(', ', COALESCE(address.name, nullif(CONCAT_WS(' ', address.road, address.house_number), '')), COALESCE(address.city, address.neighbourhood)))\n) \nSELECT loc_nm\n\t,latitude\n\t,longitude\n\t,chg_total\n\t,chg_total * 1.0 / (SELECT sum(chg_total) FROM charge_data) * 100   AS pct\n\t,charges\nFROM charge_data",
           "refId": "A",
           "sql": {
             "columns": [
@@ -2374,37 +2374,48 @@
   "templating": {
     "list": [
       {
+        "name": "map_catalog",
+        "type": "constant",
+        "label": null,
+        "hide": 2,
+        "query": "[{\"key\": \"osm\", \"label\": \"OpenStreetMap\", \"url\": \"https://tile.openstreetmap.org/{z}/{x}/{y}.png\", \"coord\": \"wgs\"}, {\"key\": \"amap\", \"label\": \"高德地图\", \"url\": \"https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}\", \"coord\": \"gcj\"}, {\"key\": \"amap_satellite\", \"label\": \"高德卫星\", \"url\": \"https://webst01.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}\", \"coord\": \"gcj\"}, {\"key\": \"google\", \"label\": \"Google 地图\", \"url\": \"https://mt0.google.com/vt/lyrs=m&x={x}&y={y}&z={z}\", \"coord\": \"gcj\"}, {\"key\": \"google_satellite\", \"label\": \"Google 卫星\", \"url\": \"https://mt0.google.com/vt/lyrs=s&x={x}&y={y}&z={z}\", \"coord\": \"wgs\"}]",
+        "current": {
+          "selected": true,
+          "text": "[{\"key\": \"osm\", \"label\": \"OpenStreetMap\", \"url\": \"https://tile.openstreetmap.org/{z}/{x}/{y}.png\", \"coord\": \"wgs\"}, {\"key\": \"amap\", \"label\": \"高德地图\", \"url\": \"https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}\", \"coord\": \"gcj\"}, {\"key\": \"amap_satellite\", \"label\": \"高德卫星\", \"url\": \"https://webst01.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}\", \"coord\": \"gcj\"}, {\"key\": \"google\", \"label\": \"Google 地图\", \"url\": \"https://mt0.google.com/vt/lyrs=m&x={x}&y={y}&z={z}\", \"coord\": \"gcj\"}, {\"key\": \"google_satellite\", \"label\": \"Google 卫星\", \"url\": \"https://mt0.google.com/vt/lyrs=s&x={x}&y={y}&z={z}\", \"coord\": \"wgs\"}]",
+          "value": "[{\"key\": \"osm\", \"label\": \"OpenStreetMap\", \"url\": \"https://tile.openstreetmap.org/{z}/{x}/{y}.png\", \"coord\": \"wgs\"}, {\"key\": \"amap\", \"label\": \"高德地图\", \"url\": \"https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}\", \"coord\": \"gcj\"}, {\"key\": \"amap_satellite\", \"label\": \"高德卫星\", \"url\": \"https://webst01.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}\", \"coord\": \"gcj\"}, {\"key\": \"google\", \"label\": \"Google 地图\", \"url\": \"https://mt0.google.com/vt/lyrs=m&x={x}&y={y}&z={z}\", \"coord\": \"gcj\"}, {\"key\": \"google_satellite\", \"label\": \"Google 卫星\", \"url\": \"https://mt0.google.com/vt/lyrs=s&x={x}&y={y}&z={z}\", \"coord\": \"wgs\"}]"
+        }
+      },
+      {
+        "name": "map_url",
+        "type": "query",
+        "label": "地图源",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "TeslaMate"
+        },
+        "definition": "SELECT item.value->>'label' AS __text, item.value->>'url' AS __value FROM jsonb_array_elements(${map_catalog:sqlstring}::jsonb) WITH ORDINALITY AS item(value, ord) ORDER BY item.ord",
+        "query": "SELECT item.value->>'label' AS __text, item.value->>'url' AS __value FROM jsonb_array_elements(${map_catalog:sqlstring}::jsonb) WITH ORDINALITY AS item(value, ord) ORDER BY item.ord",
+        "refresh": 1,
+        "sort": 0,
         "current": {
           "selected": true,
           "text": "OpenStreetMap",
           "value": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        }
+      },
+      {
+        "name": "map_coord",
+        "type": "query",
+        "label": null,
+        "hide": 2,
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "TeslaMate"
         },
-        "label": "地图源",
-        "name": "map_url",
-        "options": [
-          {
-            "selected": true,
-            "text": "OpenStreetMap",
-            "value": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-          },
-          {
-            "selected": false,
-            "text": "高德地图",
-            "value": "https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=7&x={x}&y={y}&z={z}"
-          },
-          {
-            "selected": false,
-            "text": "高德卫星",
-            "value": "https://webst01.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}"
-          },
-          {
-            "selected": false,
-            "text": "Google 地图",
-            "value": "https://mt0.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"
-          }
-        ],
-        "query": "OpenStreetMap : https://tile.openstreetmap.org/{z}/{x}/{y}.png,高德地图 : https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=7&x={x}&y={y}&z={z},高德卫星 : https://webst01.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z},Google 地图 : https://mt0.google.com/vt/lyrs=m&x={x}&y={y}&z={z}",
-        "type": "custom"
+        "definition": "SELECT item.value->>'coord' AS __text, item.value->>'coord' AS __value FROM jsonb_array_elements(${map_catalog:sqlstring}::jsonb) AS item(value) WHERE item.value->>'url' = ${map_url:sqlstring} LIMIT 1",
+        "query": "SELECT item.value->>'coord' AS __text, item.value->>'coord' AS __value FROM jsonb_array_elements(${map_catalog:sqlstring}::jsonb) AS item(value) WHERE item.value->>'url' = ${map_url:sqlstring} LIMIT 1",
+        "refresh": 1,
+        "current": {}
       },
       {
         "current": {},
