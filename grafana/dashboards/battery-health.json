@@ -308,7 +308,7 @@
           }
         }
       ],
-      "title": "续航范围 [$preferred_range]",
+      "title": "续航范围（$preferred_range）",
       "type": "stat"
     },
     {
@@ -809,7 +809,20 @@
           },
           "unit": "%"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Battery Health (%)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "电池健康度 (%)"
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 3,
@@ -1458,7 +1471,32 @@
           },
           "unit": "kwatth"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kWh"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "当前存储电量 (kWh)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Total"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "满电容量 (kWh)"
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 2,

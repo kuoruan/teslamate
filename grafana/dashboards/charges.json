@@ -1197,7 +1197,7 @@
           }
         }
       ],
-      "title": "充电器类型: $charge_type",
+      "title": "充电器类型: ${charge_type:text}",
       "type": "table"
     },
     {
@@ -1550,7 +1550,7 @@
         "multi": true,
         "name": "charge_type",
         "options": [],
-        "query": "AC, DC",
+        "query": "全部 : All,交流 : AC,直流 : DC",
         "type": "custom",
         "valuesFormat": "csv"
       },

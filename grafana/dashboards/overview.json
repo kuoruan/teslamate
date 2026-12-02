@@ -21,7 +21,7 @@
       }
     ]
   },
-  "description": "A high level overview of your car",
+  "description": "车辆整体概况一览",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,

@@ -189,7 +189,7 @@
               },
               {
                 "id": "displayName",
-                "value": "预估 ${preferred_range} 续航 [$length_unit]"
+                "value": "预估续航（${preferred_range}）[$length_unit]"
               }
             ]
           }
@@ -857,7 +857,7 @@
           "text": "6h",
           "value": "6h"
         },
-        "label": "时间分辨率",
+        "label": "时间间隔",
         "name": "interval",
         "options": [
           {

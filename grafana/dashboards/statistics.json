@@ -869,7 +869,7 @@
           }
         }
       ],
-      "title": "每 ${period}",
+      "title": "每${period}",
       "transformations": [
         {
           "id": "merge",

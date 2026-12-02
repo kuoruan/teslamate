@@ -528,6 +528,10 @@
               {
                 "id": "unit",
                 "value": "time:YYYY-MM-DD"
+              },
+              {
+                "id": "displayName",
+                "value": "最早记录"
               }
             ]
           },
@@ -541,6 +545,22 @@
               {
                 "id": "unit",
                 "value": "time:YYYY-MM-DD"
+              },
+              {
+                "id": "displayName",
+                "value": "最近记录"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Days"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "到访天数"
               }
             ]
           }
@@ -1315,7 +1335,7 @@
               },
               {
                 "id": "displayName",
-                "value": "首次到访"
+                "value": "当日最早记录"
               }
             ]
           },
@@ -1335,7 +1355,7 @@
               },
               {
                 "id": "displayName",
-                "value": "最近到访"
+                "value": "当日最晚记录"
               }
             ]
           },

@@ -820,7 +820,7 @@
           }
         }
       ],
-      "title": "当前 $preferred_range 能效",
+      "title": "当前能效（$preferred_range）",
       "type": "stat"
     },
     {
